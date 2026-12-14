@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="md_theme_primary">#4FD1C5</color>
+    <color name="md_theme_onPrimary">#042F2E</color>
+    <color name="md_theme_primaryContainer">#115E59</color>
+    <color name="md_theme_onPrimaryContainer">#CCFBF1</color>
+    <color name="md_theme_secondary">#8FA8FF</color>
+    <color name="md_theme_onSecondary">#111827</color>
+    <color name="md_theme_secondaryContainer">#1E295B</color>
+    <color name="md_theme_onSecondaryContainer">#E0E7FF</color>
+    <color name="md_theme_background">#0E1217</color>
+    <color name="md_theme_onBackground">#F3F4F6</color>
+    <color name="md_theme_surface">#161B22</color>
+    <color name="md_theme_surfaceVariant">#1F2937</color>
+    <color name="md_theme_onSurface">#F3F4F6</color>
+    <color name="md_theme_onSurfaceVariant">#9CA3AF</color>
+    <color name="md_theme_outline">#374151</color>
+    <color name="md_theme_outlineVariant">#263040</color>
+
+    <color name="status_overdue_fg">#FCA5A5</color>
+    <color name="status_overdue_bg">#451A1D</color>
+    <color name="status_due_soon_fg">#FCD34D</color>
+    <color name="status_due_soon_bg">#3F2A0A</color>
+    <color name="status_ok_fg">#6EE7B7</color>
+    <color name="status_ok_bg">#0F3326</color>
+    <color name="status_rescheduled_fg">#DDD6FE</color>
+    <color name="status_rescheduled_bg">#2E1F4E</color>
+</resources>

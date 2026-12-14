@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SinceWhen</string>
+
+    <!-- Main Screen & Navigation -->
+    <string name="search_hint">Buscar tareas o notas…</string>
+    <string name="action_search">Buscar</string>
+    <string name="action_sort">Ordenar</string>
+    <string name="action_templates">Plantillas</string>
+    <string name="action_settings">Ajustes</string>
+    <string name="action_add_task">Nueva tarea</string>
+    <string name="action_done">Hecho</string>
+    <string name="action_reschedule">Reprogramar</string>
+    <string name="action_edit">Editar</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_undo">Deshacer</string>
+    <string name="action_back">Volver</string>
+    <string name="action_clear">Limpiar</string>
+
+    <!-- Summary Bar -->
+    <string name="summary_overdue_count">%1$d vencidas</string>
+    <string name="summary_due_soon_count">%1$d próximas</string>
+    <string name="summary_on_track_count">%1$d al día</string>
+
+    <!-- Filters & Sorting -->
+    <string name="filter_all">Todas</string>
+    <string name="filter_due_overdue">Hoy y vencidas</string>
+    <string name="sort_dialog_title">Ordenar tareas por</string>
+    <string name="sort_next_due">Próxima fecha (más urgente primero)</string>
+    <string name="sort_last_done">Última vez (más antigua primero)</string>
+    <string name="sort_name">Nombre (A–Z)</string>
+    <string name="sort_interval">Frecuencia por defecto</string>
+
+    <!-- Categories -->
+    <string name="cat_all">Todas</string>
+    <string name="cat_tech">Tech y Baterías</string>
+    <string name="cat_hygiene">Higiene</string>
+    <string name="cat_health">Salud</string>
+    <string name="cat_home">Hogar</string>
+    <string name="cat_cleaning">Limpieza</string>
+    <string name="cat_vehicle">Vehículo</string>
+    <string name="cat_pets_plants">Plantas y Mascotas</string>
+    <string name="cat_other">Cocina y Otros</string>
+
+    <!-- Date & Status Formatting -->
+    <string name="status_overdue_days">Vencida %1$dd</string>
+    <string name="status_due_today">Toca hoy</string>
+    <string name="status_due_tomorrow">Mañana</string>
+    <string name="status_in_days">En %1$dd</string>
+    <string name="badge_rescheduled">Reprogramada</string>
+
+    <string name="last_done_never">Última vez: Nunca</string>
+    <string name="last_done_today">Última vez: Hoy (%1$s)</string>
+    <string name="last_done_yesterday">Última vez: Ayer (%1$s)</string>
+    <string name="last_done_days_ago">Última vez: Hace %1$d días (%2$s)</string>
+
+    <string name="card_next_and_following">Próx.: %1$s  ·  Luego: %2$s</string>
+    <string name="card_interval_label">Cada %1$s</string>
+
+    <string name="unit_day_one">día</string>
+    <string name="unit_day_many">días</string>
+    <string name="unit_week_one">semana</string>
+    <string name="unit_week_many">semanas</string>
+    <string name="unit_month_one">mes</string>
+    <string name="unit_month_many">meses</string>
+    <string name="unit_year_one">año</string>
+    <string name="unit_year_many">años</string>
+
+    <string name="unit_label_days">Días</string>
+    <string name="unit_label_weeks">Semanas</string>
+    <string name="unit_label_months">Meses</string>
+    <string name="unit_label_years">Años</string>
+
+    <!-- Quick Done & Snackbar -->
+    <string name="task_marked_done">Marcada "%1$s" como hecha</string>
+    <string name="task_rescheduled_msg">Próxima fecha cambiada al %1$s</string>
+    <string name="empty_title">Todavía no registraste nada</string>
+    <string name="empty_subtitle">Llevá el control de cuándo cambiaste el cepillo de dientes, cargaste una linterna o revisaste los neumáticos.</string>
+    <string name="empty_filtered_title">Sin tareas que coincidan</string>
+    <string name="empty_filtered_subtitle">Probá limpiar la búsqueda o cambiar el filtro de categoría.</string>
+    <string name="btn_add_examples">Agregar ejemplos cotidianos</string>
+    <string name="btn_create_first">Crear primera tarea</string>
+    <string name="examples_added_msg">Se agregaron %1$d tareas de ejemplo</string>
+
+    <!-- Templates Dialog -->
+    <string name="templates_title">Plantillas cotidianas</string>
+    <string name="templates_subtitle">Tocá cualquier plantilla para agregarla al instante.</string>
+    <string name="template_flashlight">Cargar linterna de emergencia</string>
+    <string name="template_toothbrush">Cambiar cepillo de dientes</string>
+    <string name="template_water_filter">Cambiar filtro de agua</string>
+    <string name="template_tires">Revisar presión de neumáticos</string>
+    <string name="template_ac_filter">Limpiar filtros del aire</string>
+    <string name="template_sheets">Cambiar sábanas</string>
+    <string name="template_pet_flea">Pipeta / antipulgas mascota</string>
+    <string name="template_plants">Fertilizar plantas de interior</string>
+    <string name="template_coffee">Descalcificar cafetera</string>
+    <string name="template_backup">Backup de notebook y fotos</string>
+    <string name="template_added_msg">Se agregó "%1$s"</string>
+
+    <!-- Add / Edit Task Screen -->
+    <string name="title_new_task">Nueva tarea</string>
+    <string name="title_edit_task">Editar tarea</string>
+    <string name="label_task_name">Nombre de la tarea</string>
+    <string name="hint_task_name">Ej: Cargar linterna, Cambiar cepillo</string>
+    <string name="error_task_name_required">Ingresá un nombre para la tarea</string>
+    <string name="label_notes">Notas (opcional)</string>
+    <string name="hint_notes">Modelo, cable, detalles…</string>
+    <string name="label_icon_and_color">Ícono y color</string>
+    <string name="btn_choose_icon">Elegir ícono (72+)</string>
+    <string name="label_category">Categoría</string>
+    <string name="label_default_interval">Frecuencia por defecto</string>
+    <string name="hint_interval_value">Cantidad</string>
+    <string name="error_interval_invalid">Ingresá un número mayor o igual a 1</string>
+    <string name="label_dates_schedule">Fechas y programación</string>
+    <string name="label_last_done_picker">Última vez</string>
+    <string name="label_next_due_picker">Próxima fecha</string>
+    <string name="btn_set_today">Hoy</string>
+    <string name="btn_set_never">Nunca</string>
+    <string name="btn_pick_date">Elegir fecha</string>
+    <string name="btn_reset_to_default">Usar cálculo por defecto</string>
+    <string name="preview_title">Vista previa de fechas</string>
+    <string name="preview_next_line">Próxima: %1$s</string>
+    <string name="preview_following_line">Siguiente de la siguiente (auto): %1$s (+%2$s)</string>
+    <string name="preview_rescheduled_hint">Próxima fecha reprogramada — la subsiguiente se recalcula desde ella con tu frecuencia por defecto.</string>
+    <string name="label_notifications_toggle">Recordarme cuando toque</string>
+    <string name="discard_changes_title">¿Descartar cambios?</string>
+    <string name="discard_changes_msg">Tenés cambios sin guardar en esta tarea.</string>
+    <string name="btn_discard">Descartar</string>
+    <string name="btn_keep_editing">Seguir editando</string>
+
+    <!-- Task Detail Screen -->
+    <string name="title_task_detail">Detalle de tarea</string>
+    <string name="detail_default_frequency">Frecuencia por defecto: Cada %1$s</string>
+    <string name="detail_last_done_header">Última vez</string>
+    <string name="detail_next_due_header">Próxima fecha</string>
+    <string name="detail_following_header">Siguiente de la siguiente</string>
+    <string name="detail_following_explainer">Recalculada automáticamente (+%1$s) desde la próxima</string>
+    <string name="btn_done_today">Hecho hoy</string>
+    <string name="btn_done_other_date">Hecho en otra fecha…</string>
+    <string name="btn_reschedule_next">Cambiar próxima fecha</string>
+    <string name="detail_stats_header">Estadísticas</string>
+    <string name="stat_completions">Veces realizadas: %1$d</string>
+    <string name="stat_avg_gap">Promedio real: cada %1$s días</string>
+    <string name="stat_avg_gap_na">Promedio real: requiere 2+ registros</string>
+    <string name="detail_history_header">Historial de realizaciones</string>
+    <string name="history_empty">Todavía no hay realizaciones registradas.</string>
+    <string name="history_gap_first">Primer registro guardado</string>
+    <string name="history_gap_days">%1$d días después de la anterior</string>
+    <string name="history_delete_title">¿Eliminar registro del historial?</string>
+    <string name="history_delete_msg">¿Querés borrar la realización del %1$s?</string>
+    <string name="delete_task_title">¿Eliminar tarea?</string>
+    <string name="delete_task_msg">¿Eliminar "%1$s" y todo su historial? Esta acción no se puede deshacer.</string>
+    <string name="picker_done_date_title">¿Cuándo la hiciste?</string>
+    <string name="picker_reschedule_title">Elegí la nueva próxima fecha</string>
+    <string name="reschedule_preview_dialog">Nueva próxima fecha: %1$s\nSiguiente recalculada: %2$s (+%3$s)</string>
+    <string name="add_note_prompt_title">Agregar nota (opcional)</string>
+    <string name="add_note_prompt_hint">Nota opcional para este registro</string>
+    <string name="btn_confirm">Confirmar</string>
+
+    <!-- Icon Picker Bottom Sheet -->
+    <string name="icon_picker_title">Elegí un ícono</string>
+    <string name="icon_search_hint">Buscar íconos (ej: linterna, auto, planta)…</string>
+
+    <!-- Settings Screen -->
+    <string name="title_settings">Ajustes</string>
+    <string name="settings_notifications_section">Recordatorios y Notificaciones</string>
+    <string name="settings_daily_reminders">Recordatorios diarios</string>
+    <string name="settings_daily_reminders_desc">Avisar cuando una tarea llega a su fecha programada</string>
+    <string name="settings_reminder_time">Hora del recordatorio</string>
+    <string name="settings_day_before">Aviso el día anterior</string>
+    <string name="settings_day_before_desc">Incluir también tareas que vencen mañana en el resumen</string>
+    <string name="settings_test_notification">Enviar notificación de prueba</string>
+    <string name="settings_notification_permission_missing">El permiso de notificaciones está desactivado. Tocá para habilitarlo.</string>
+    <string name="settings_backup_section">Backup Local en JSON</string>
+    <string name="settings_export_json">Exportar backup (.json)</string>
+    <string name="settings_export_json_desc">Guardar todas las tareas y su historial en un archivo JSON</string>
+    <string name="settings_import_json">Importar backup (.json)</string>
+    <string name="settings_import_json_desc">Restaurar tareas e historial desde un archivo de backup</string>
+    <string name="import_mode_title">¿Cómo querés importar el backup?</string>
+    <string name="import_mode_merge">Combinar con las tareas actuales</string>
+    <string name="import_mode_replace">Reemplazar todos los datos actuales</string>
+    <string name="export_success">Backup exportado (%1$d tareas)</string>
+    <string name="import_success">Backup importado (%1$d tareas, %2$d registros)</string>
+    <string name="backup_error">No se pudo procesar el archivo de backup</string>
+    <string name="settings_about_section">Acerca de</string>
+    <string name="settings_version">SinceWhen v%1$s</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_name">Recordatorios de Tareas</string>
+    <string name="notif_channel_desc">Avisos cuando una tarea periódica toca hoy o está vencida</string>
+    <string name="notif_title_single">Toca: %1$s</string>
+    <string name="notif_body_overdue">Vencida hace %1$d días · Tocá para abrir o marcar hecha</string>
+    <string name="notif_body_today">Programada para hoy · Siguiente después de hoy: %1$s</string>
+    <string name="notif_body_tomorrow">Toca mañana (%1$s)</string>
+    <string name="notif_action_done">Hecho hoy</string>
+    <string name="notif_action_snooze">+1 día</string>
+    <string name="notif_test_title">Recordatorios de SinceWhen activos</string>
+    <string name="notif_test_body">Vas a recibir avisos a las %1$s cuando venza alguna tarea.</string>
+
+    <!-- 72 Everyday Icon Labels (searchable!) -->
+    <string name="icon_flashlight">Linterna</string>
+    <string name="icon_battery">Batería / Pilas / Powerbank</string>
+    <string name="icon_bolt">Cargar / Electricidad</string>
+    <string name="icon_laptop">Notebook / PC</string>
+    <string name="icon_phone">Celular</string>
+    <string name="icon_watch">Reloj / Smartwatch</string>
+    <string name="icon_headphones">Auriculares</string>
+    <string name="icon_router">Router / Wi-Fi</string>
+    <string name="icon_camera">Cámara / SD</string>
+    <string name="icon_gamepad">Joystick / Consola</string>
+    <string name="icon_toothbrush">Cepillo de dientes</string>
+    <string name="icon_shower">Ducha</string>
+    <string name="icon_razor">Afeitadora / Hojas</string>
+    <string name="icon_scissors">Corte de pelo / Uñas</string>
+    <string name="icon_soap">Jabón / Dispenser</string>
+    <string name="icon_towel">Toallas</string>
+    <string name="icon_eye">Lentes de contacto / Ojos</string>
+    <string name="icon_sunscreen">Protector solar / Skincare</string>
+    <string name="icon_perfume">Perfume / Fragancia</string>
+    <string name="icon_pill">Pastillas / Suplementos</string>
+    <string name="icon_medical">Médico / Botiquín</string>
+    <string name="icon_heart">Corazón / Chequeo</string>
+    <string name="icon_vaccine">Vacuna / Inyección</string>
+    <string name="icon_tooth">Dentista</string>
+    <string name="icon_thermometer">Termómetro / Vencimientos</string>
+    <string name="icon_scale">Balanza / Peso</string>
+    <string name="icon_dumbbell">Ejercicio / Gimnasio</string>
+    <string name="icon_home">Casa / General</string>
+    <string name="icon_filter">Filtro</string>
+    <string name="icon_ac">Aire acondicionado</string>
+    <string name="icon_lightbulb">Lamparita / Luces</string>
+    <string name="icon_wrench">Herramientas / Arreglo</string>
+    <string name="icon_key">Llaves / Cerradura</string>
+    <string name="icon_smoke">Detector / Seguridad</string>
+    <string name="icon_bed">Sábanas / Colchón</string>
+    <string name="icon_paint">Pintura / Pared</string>
+    <string name="icon_window">Ventanas / Persianas</string>
+    <string name="icon_fridge">Heladera / Freezer</string>
+    <string name="icon_water_drop">Agua / Bidón</string>
+    <string name="icon_broom">Escoba / Barrer</string>
+    <string name="icon_vacuum">Aspiradora</string>
+    <string name="icon_laundry">Lavarropas / Ropa</string>
+    <string name="icon_sponge">Esponja / Trapo</string>
+    <string name="icon_trash">Basura / Reciclaje</string>
+    <string name="icon_spray">Desinfectante / Spray</string>
+    <string name="icon_iron">Plancha</string>
+    <string name="icon_dishes">Lavavajillas / Platos</string>
+    <string name="icon_car">Auto</string>
+    <string name="icon_oil">Aceite / Fluidos</string>
+    <string name="icon_tire">Neumáticos / Presión</string>
+    <string name="icon_fuel">Combustible</string>
+    <string name="icon_bike">Bicicleta</string>
+    <string name="icon_motorcycle">Moto</string>
+    <string name="icon_car_wash">Lavado de auto</string>
+    <string name="icon_document">Documentos / VTV</string>
+    <string name="icon_plant">Regar plantas</string>
+    <string name="icon_fertilizer">Fertilizante / Hojas</string>
+    <string name="icon_flower">Jardín / Poda</string>
+    <string name="icon_paw">Mascota</string>
+    <string name="icon_pet_food">Alimento mascota</string>
+    <string name="icon_fish">Pecera / Peces</string>
+    <string name="icon_cat">Gato / Piedras</string>
+    <string name="icon_vet">Veterinario</string>
+    <string name="icon_coffee">Cafetera</string>
+    <string name="icon_kitchen">Cocina / Horno</string>
+    <string name="icon_grocery">Reposición / Compras</string>
+    <string name="icon_wine">Bebidas / Despensa</string>
+    <string name="icon_wallet">Pagos / Suscripciones</string>
+    <string name="icon_calendar">Turno / Evento</string>
+    <string name="icon_cloud_backup">Backup / Nube</string>
+    <string name="icon_book">Lectura / Estudio</string>
+    <string name="icon_star">Favorito / Otro</string>
+</resources>
