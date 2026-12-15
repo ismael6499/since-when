@@ -55,6 +55,11 @@ public final class TemplateCatalog {
             }
             task.isRescheduled = false;
             task.notificationsEnabled = true;
+            task.soundAndVibrate = false;
+            task.isAllDay = false;
+            task.reminderHour = 13;
+            task.reminderMinute = 0;
+            task.repeatIntervalMinutes = 60;
             return task;
         }
     }
@@ -67,6 +72,8 @@ public final class TemplateCatalog {
         TEMPLATES.add(new TemplateItem(R.string.template_water_filter, TaskCategory.HOME, "water_drop", "#0F766E", 2, IntervalUnit.MONTHS));
         TEMPLATES.add(new TemplateItem(R.string.template_tires, TaskCategory.VEHICLE, "tire", "#3B5BDB", 30, IntervalUnit.DAYS));
         TEMPLATES.add(new TemplateItem(R.string.template_ac_filter, TaskCategory.HOME, "ac", "#0284C7", 1, IntervalUnit.MONTHS));
+        TEMPLATES.add(new TemplateItem(R.string.template_dehumidifier, TaskCategory.HOME, "dehumidifier", "#0284C7", 14, IntervalUnit.DAYS));
+        TEMPLATES.add(new TemplateItem(R.string.template_ear_cleaning, TaskCategory.HYGIENE, "ear", "#0F766E", 7, IntervalUnit.DAYS));
         TEMPLATES.add(new TemplateItem(R.string.template_sheets, TaskCategory.HOME, "bed", "#7C3AED", 1, IntervalUnit.WEEKS));
         TEMPLATES.add(new TemplateItem(R.string.template_pet_flea, TaskCategory.PETS_PLANTS, "paw", "#059669", 1, IntervalUnit.MONTHS));
         TEMPLATES.add(new TemplateItem(R.string.template_plants, TaskCategory.PETS_PLANTS, "plant", "#059669", 14, IntervalUnit.DAYS));

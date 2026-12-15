@@ -41,7 +41,7 @@ function auditXmlVirtualDom(folderName) {
 
   for (const file of files) {
     const content = fs.readFileSync(path.join(dir, file), 'utf8');
-    const attrRe = /(android:text|android:hint|app:title|android:title)="([^"]+)"/g;
+    const attrRe = /(android:text|android:hint|app:placeholderText|app:title|android:title)="([^"]+)"/g;
     let m;
     while ((m = attrRe.exec(content)) !== null) {
       const val = m[2];

@@ -9,6 +9,7 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 
 import com.nitsutech.sincewhen.model.IntervalUnit;
+import com.nitsutech.sincewhen.notification.ReminderScheduler;
 import com.nitsutech.sincewhen.util.DateCalculator;
 
 import java.util.List;
@@ -24,19 +25,25 @@ public class TaskRepository {
         public final Long prevLastDoneEpochDay;
         public final long prevNextDueEpochDay;
         public final boolean prevIsRescheduled;
+        public final long prevLastNotifiedEpochDay;
+        public final long prevLastNotifiedAtMillis;
 
         public UndoSnapshot(
                 long taskId,
                 long insertedLogId,
                 @Nullable Long prevLastDoneEpochDay,
                 long prevNextDueEpochDay,
-                boolean prevIsRescheduled
+                boolean prevIsRescheduled,
+                long prevLastNotifiedEpochDay,
+                long prevLastNotifiedAtMillis
         ) {
             this.taskId = taskId;
             this.insertedLogId = insertedLogId;
             this.prevLastDoneEpochDay = prevLastDoneEpochDay;
             this.prevNextDueEpochDay = prevNextDueEpochDay;
             this.prevIsRescheduled = prevIsRescheduled;
+            this.prevLastNotifiedEpochDay = prevLastNotifiedEpochDay;
+            this.prevLastNotifiedAtMillis = prevLastNotifiedAtMillis;
         }
     }
 
@@ -46,13 +53,15 @@ public class TaskRepository {
 
     private static volatile TaskRepository INSTANCE;
 
+    private final Context appContext;
     private final AppDatabase db;
     private final TaskDao dao;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     private TaskRepository(Context context) {
-        this.db = AppDatabase.getInstance(context.getApplicationContext());
+        this.appContext = context.getApplicationContext();
+        this.db = AppDatabase.getInstance(appContext);
         this.dao = db.taskDao();
     }
 
@@ -89,6 +98,8 @@ public class TaskRepository {
     public void createTask(@NonNull TaskEntity task, @Nullable String initialLogNote, @Nullable Callback<Long> callback) {
         executor.execute(() -> {
             long now = System.currentTimeMillis();
+            task.lastNotifiedEpochDay = -1L;
+            task.lastNotifiedAtMillis = 0L;
             task.createdAtMillis = now;
             task.updatedAtMillis = now;
             long id = db.runInTransaction(() -> {
@@ -99,6 +110,7 @@ public class TaskRepository {
                 }
                 return newId;
             });
+            ReminderScheduler.scheduleNextCheckSync(appContext);
             if (callback != null) {
                 mainHandler.post(() -> callback.onResult(id));
             }
@@ -107,8 +119,11 @@ public class TaskRepository {
 
     public void updateTask(@NonNull TaskEntity task, @Nullable Runnable onComplete) {
         executor.execute(() -> {
+            task.lastNotifiedEpochDay = -1L;
+            task.lastNotifiedAtMillis = 0L;
             task.updatedAtMillis = System.currentTimeMillis();
             dao.updateTask(task);
+            ReminderScheduler.scheduleNextCheckSync(appContext);
             if (onComplete != null) {
                 mainHandler.post(onComplete);
             }
@@ -118,6 +133,7 @@ public class TaskRepository {
     public void deleteTask(long taskId, @Nullable Runnable onComplete) {
         executor.execute(() -> {
             dao.deleteTaskById(taskId);
+            ReminderScheduler.scheduleNextCheckSync(appContext);
             if (onComplete != null) {
                 mainHandler.post(onComplete);
             }
@@ -127,6 +143,7 @@ public class TaskRepository {
     public void markDone(long taskId, long completedEpochDay, @Nullable String note, @Nullable Callback<UndoSnapshot> callback) {
         executor.execute(() -> {
             UndoSnapshot snapshot = db.runInTransaction(() -> markDoneSyncInternal(taskId, completedEpochDay, note));
+            ReminderScheduler.scheduleNextCheckSync(appContext);
             if (callback != null) {
                 mainHandler.post(() -> callback.onResult(snapshot));
             }
@@ -142,6 +159,8 @@ public class TaskRepository {
         Long prevLast = task.lastDoneEpochDay;
         long prevNext = task.nextDueEpochDay;
         boolean prevRescheduled = task.isRescheduled;
+        long prevNotifiedDay = task.lastNotifiedEpochDay;
+        long prevNotifiedAt = task.lastNotifiedAtMillis;
 
         long now = System.currentTimeMillis();
         String safeNote = note == null ? "" : note.trim();
@@ -156,13 +175,23 @@ public class TaskRepository {
                     IntervalUnit.fromKey(task.intervalUnit)
             );
             task.isRescheduled = false;
+            task.lastNotifiedEpochDay = -1L;
+            task.lastNotifiedAtMillis = 0L;
         } else {
             task.lastDoneEpochDay = maxEpoch;
         }
         task.updatedAtMillis = now;
         dao.updateTask(task);
 
-        return new UndoSnapshot(taskId, logId, prevLast, prevNext, prevRescheduled);
+        return new UndoSnapshot(
+                taskId,
+                logId,
+                prevLast,
+                prevNext,
+                prevRescheduled,
+                prevNotifiedDay,
+                prevNotifiedAt
+        );
     }
 
     public void undoMarkDone(@NonNull UndoSnapshot snapshot, @Nullable Runnable onComplete) {
@@ -174,10 +203,13 @@ public class TaskRepository {
                     task.lastDoneEpochDay = snapshot.prevLastDoneEpochDay;
                     task.nextDueEpochDay = snapshot.prevNextDueEpochDay;
                     task.isRescheduled = snapshot.prevIsRescheduled;
+                    task.lastNotifiedEpochDay = snapshot.prevLastNotifiedEpochDay;
+                    task.lastNotifiedAtMillis = snapshot.prevLastNotifiedAtMillis;
                     task.updatedAtMillis = System.currentTimeMillis();
                     dao.updateTask(task);
                 }
             });
+            ReminderScheduler.scheduleNextCheckSync(appContext);
             if (onComplete != null) {
                 mainHandler.post(onComplete);
             }
@@ -187,6 +219,7 @@ public class TaskRepository {
     public void rescheduleNextDate(long taskId, long newNextEpochDay, @Nullable Runnable onComplete) {
         executor.execute(() -> {
             rescheduleNextDateSyncInternal(taskId, newNextEpochDay);
+            ReminderScheduler.scheduleNextCheckSync(appContext);
             if (onComplete != null) {
                 mainHandler.post(onComplete);
             }
@@ -207,6 +240,8 @@ public class TaskRepository {
         } else {
             task.isRescheduled = true;
         }
+        task.lastNotifiedEpochDay = -1L;
+        task.lastNotifiedAtMillis = 0L;
         task.updatedAtMillis = System.currentTimeMillis();
         dao.updateTask(task);
     }
@@ -224,9 +259,12 @@ public class TaskRepository {
                         IntervalUnit.fromKey(task.intervalUnit)
                 );
                 task.isRescheduled = false;
+                task.lastNotifiedEpochDay = -1L;
+                task.lastNotifiedAtMillis = 0L;
                 task.updatedAtMillis = System.currentTimeMillis();
                 dao.updateTask(task);
             }
+            ReminderScheduler.scheduleNextCheckSync(appContext);
             if (onComplete != null) {
                 mainHandler.post(onComplete);
             }
@@ -252,6 +290,7 @@ public class TaskRepository {
                     dao.updateTask(task);
                 }
             });
+            ReminderScheduler.scheduleNextCheckSync(appContext);
             if (onComplete != null) {
                 mainHandler.post(onComplete);
             }
@@ -264,6 +303,8 @@ public class TaskRepository {
             int count = db.runInTransaction(() -> {
                 int inserted = 0;
                 for (TaskEntity task : tasks) {
+                    task.lastNotifiedEpochDay = -1L;
+                    task.lastNotifiedAtMillis = 0L;
                     task.createdAtMillis = now;
                     task.updatedAtMillis = now;
                     long id = dao.insertTask(task);
@@ -274,8 +315,18 @@ public class TaskRepository {
                 }
                 return inserted;
             });
+            ReminderScheduler.scheduleNextCheckSync(appContext);
             if (callback != null) {
                 mainHandler.post(() -> callback.onResult(count));
+            }
+        });
+    }
+
+    public void setAllSoundAndVibrate(boolean soundAndVibrate, @Nullable Runnable onComplete) {
+        executor.execute(() -> {
+            dao.setAllSoundAndVibrateSync(soundAndVibrate);
+            if (onComplete != null) {
+                mainHandler.post(onComplete);
             }
         });
     }

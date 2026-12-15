@@ -5,9 +5,11 @@ import android.content.Context;
 import android.content.Intent;
 
 import com.nitsutech.sincewhen.data.AppDatabase;
+import com.nitsutech.sincewhen.data.TaskDao;
 import com.nitsutech.sincewhen.data.TaskEntity;
 import com.nitsutech.sincewhen.util.DateCalculator;
 
+import java.time.ZoneId;
 import java.util.List;
 import java.util.concurrent.Executors;
 
@@ -19,16 +21,26 @@ public class ReminderReceiver extends BroadcastReceiver {
         Executors.newSingleThreadExecutor().execute(() -> {
             try {
                 if (NotificationPreferences.isDailyRemindersEnabled(appCtx)) {
+                    TaskDao dao = AppDatabase.getInstance(appCtx).taskDao();
+                    List<TaskEntity> enabledTasks = dao.getNotificationEnabledTasksSync();
+                    long now = System.currentTimeMillis();
                     long today = DateCalculator.todayEpochDay();
-                    long maxEpoch = NotificationPreferences.isDayBeforeEnabled(appCtx) ? today + 1 : today;
-                    List<TaskEntity> dueTasks = AppDatabase.getInstance(appCtx)
-                            .taskDao()
-                            .getDueTasksForNotificationSync(maxEpoch);
-                    for (TaskEntity task : dueTasks) {
+                    List<TaskEntity> toNotify = ReminderEngine.findTasksToNotify(
+                            enabledTasks,
+                            now,
+                            ZoneId.systemDefault(),
+                            NotificationPreferences.getAllDayReminderHour(appCtx),
+                            NotificationPreferences.getAllDayReminderMinute(appCtx),
+                            NotificationPreferences.isDayBeforeEnabled(appCtx)
+                    );
+                    for (TaskEntity task : toNotify) {
                         NotificationHelper.showTaskReminder(appCtx, task, today);
+                        task.lastNotifiedEpochDay = today;
+                        task.lastNotifiedAtMillis = now;
+                        dao.updateTask(task);
                     }
                 }
-                ReminderScheduler.scheduleDailyReminderIfEnabled(appCtx);
+                ReminderScheduler.scheduleNextCheckSync(appCtx);
             } finally {
                 pendingResult.finish();
             }

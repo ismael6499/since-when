@@ -62,6 +62,7 @@ public final class IconCatalog {
         add("eye", R.drawable.ic_task_eye, R.string.icon_eye, TaskCategory.HYGIENE);
         add("sunscreen", R.drawable.ic_task_sunscreen, R.string.icon_sunscreen, TaskCategory.HYGIENE);
         add("perfume", R.drawable.ic_task_perfume, R.string.icon_perfume, TaskCategory.HYGIENE);
+        add("ear", R.drawable.ic_task_ear, R.string.icon_ear, TaskCategory.HYGIENE);
 
         // Health & Medical (8)
         add("pill", R.drawable.ic_task_pill, R.string.icon_pill, TaskCategory.HEALTH);
@@ -86,6 +87,7 @@ public final class IconCatalog {
         add("window", R.drawable.ic_task_window, R.string.icon_window, TaskCategory.HOME);
         add("fridge", R.drawable.ic_task_fridge, R.string.icon_fridge, TaskCategory.HOME);
         add("water_drop", R.drawable.ic_task_water_drop, R.string.icon_water_drop, TaskCategory.HOME);
+        add("dehumidifier", R.drawable.ic_task_dehumidifier, R.string.icon_dehumidifier, TaskCategory.HOME);
 
         // Cleaning & Laundry (8)
         add("broom", R.drawable.ic_task_broom, R.string.icon_broom, TaskCategory.CLEANING);

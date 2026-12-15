@@ -1,11 +1,13 @@
 package com.nitsutech.sincewhen.ui;
 
 import android.Manifest;
+import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -23,6 +25,7 @@ import com.google.android.material.timepicker.MaterialTimePicker;
 import com.google.android.material.timepicker.TimeFormat;
 import com.nitsutech.sincewhen.R;
 import com.nitsutech.sincewhen.data.BackupManager;
+import com.nitsutech.sincewhen.data.TaskRepository;
 import com.nitsutech.sincewhen.notification.NotificationHelper;
 import com.nitsutech.sincewhen.notification.NotificationPreferences;
 import com.nitsutech.sincewhen.notification.ReminderScheduler;
@@ -32,8 +35,10 @@ import java.time.LocalDate;
 public class SettingsActivity extends AppCompatActivity {
 
     private MaterialCardView permissionWarningCard;
+    private MaterialCardView exactAlarmWarningCard;
     private MaterialSwitch switchDailyReminders;
     private MaterialSwitch switchDayBefore;
+    private TextView txtDailyRemindersDesc;
     private TextView txtReminderTime;
 
     private final ActivityResultLauncher<String> permissionLauncher =
@@ -76,8 +81,10 @@ public class SettingsActivity extends AppCompatActivity {
 
     private void bindViews() {
         permissionWarningCard = findViewById(R.id.permissionWarningCard);
+        exactAlarmWarningCard = findViewById(R.id.exactAlarmWarningCard);
         switchDailyReminders = findViewById(R.id.switchDailyReminders);
         switchDayBefore = findViewById(R.id.switchDayBefore);
+        txtDailyRemindersDesc = findViewById(R.id.txtDailyRemindersDesc);
         txtReminderTime = findViewById(R.id.txtReminderTime);
 
         permissionWarningCard.setOnClickListener(v -> {
@@ -86,18 +93,27 @@ public class SettingsActivity extends AppCompatActivity {
             }
         });
 
+        exactAlarmWarningCard.setOnClickListener(v -> {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                Intent intent = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
+                intent.setData(Uri.parse("package:" + getPackageName()));
+                startActivity(intent);
+            }
+        });
+
         switchDailyReminders.setOnCheckedChangeListener((buttonView, isChecked) -> {
             NotificationPreferences.setDailyRemindersEnabled(this, isChecked);
-            ReminderScheduler.scheduleDailyReminderIfEnabled(this);
+            ReminderScheduler.scheduleNextCheckAsync(this);
             if (isChecked && !NotificationHelper.hasNotificationPermission(this)
                     && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
             }
         });
 
-        switchDayBefore.setOnCheckedChangeListener((buttonView, isChecked) ->
-                NotificationPreferences.setDayBeforeEnabled(this, isChecked)
-        );
+        switchDayBefore.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            NotificationPreferences.setDayBeforeEnabled(this, isChecked);
+            ReminderScheduler.scheduleNextCheckAsync(this);
+        });
 
         findViewById(R.id.rowReminderTime).setOnClickListener(v -> openTimePicker());
         findViewById(R.id.btnTestNotification).setOnClickListener(v -> {
@@ -106,8 +122,20 @@ public class SettingsActivity extends AppCompatActivity {
                 permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
                 return;
             }
-            NotificationHelper.showTestNotification(this);
+            NotificationHelper.showTestNotification(this, false);
         });
+
+        TaskRepository repo = TaskRepository.getInstance(this);
+        findViewById(R.id.btnMuteAllTasks).setOnClickListener(v ->
+                repo.setAllSoundAndVibrate(false, () ->
+                        Toast.makeText(this, R.string.settings_all_muted_msg, Toast.LENGTH_SHORT).show()
+                )
+        );
+        findViewById(R.id.btnAlertAllTasks).setOnClickListener(v ->
+                repo.setAllSoundAndVibrate(true, () ->
+                        Toast.makeText(this, R.string.settings_all_alert_msg, Toast.LENGTH_SHORT).show()
+                )
+        );
 
         findViewById(R.id.btnExportJson).setOnClickListener(v -> {
             String filename = "sincewhen-backup-" + LocalDate.now() + ".json";
@@ -145,19 +173,24 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     private void refreshTimeDisplay() {
-        int hour = NotificationPreferences.getReminderHour(this);
-        int minute = NotificationPreferences.getReminderMinute(this);
-        txtReminderTime.setText(NotificationPreferences.formatTime(hour, minute));
+        int hour = NotificationPreferences.getAllDayReminderHour(this);
+        int minute = NotificationPreferences.getAllDayReminderMinute(this);
+        String formatted = NotificationPreferences.formatTime(hour, minute);
+        txtReminderTime.setText(formatted);
+        txtDailyRemindersDesc.setText(getString(R.string.settings_daily_reminders_desc, formatted));
     }
 
     private void updatePermissionBanner() {
         boolean granted = NotificationHelper.hasNotificationPermission(this);
         permissionWarningCard.setVisibility(granted ? View.GONE : View.VISIBLE);
+
+        boolean exactGranted = ReminderScheduler.canScheduleExactAlarms(this);
+        exactAlarmWarningCard.setVisibility(exactGranted ? View.GONE : View.VISIBLE);
     }
 
     private void openTimePicker() {
-        int hour = NotificationPreferences.getReminderHour(this);
-        int minute = NotificationPreferences.getReminderMinute(this);
+        int hour = NotificationPreferences.getAllDayReminderHour(this);
+        int minute = NotificationPreferences.getAllDayReminderMinute(this);
         MaterialTimePicker picker = new MaterialTimePicker.Builder()
                 .setTimeFormat(TimeFormat.CLOCK_24H)
                 .setHour(hour)
@@ -165,8 +198,8 @@ public class SettingsActivity extends AppCompatActivity {
                 .setTitleText(R.string.settings_reminder_time)
                 .build();
         picker.addOnPositiveButtonClickListener(v -> {
-            NotificationPreferences.setReminderTime(this, picker.getHour(), picker.getMinute());
-            ReminderScheduler.scheduleDailyReminderIfEnabled(this);
+            NotificationPreferences.setAllDayReminderTime(this, picker.getHour(), picker.getMinute());
+            ReminderScheduler.scheduleNextCheckAsync(this);
             refreshTimeDisplay();
         });
         picker.show(getSupportFragmentManager(), "reminder_time_picker");
@@ -183,7 +216,7 @@ public class SettingsActivity extends AppCompatActivity {
                     boolean replace = (which == 1);
                     BackupManager.importFromUri(this, uri, replace, result -> {
                         if (result.success) {
-                            ReminderScheduler.scheduleDailyReminderIfEnabled(this);
+                            ReminderScheduler.scheduleNextCheckAsync(this);
                             Toast.makeText(
                                     this,
                                     getString(R.string.import_success, result.tasksCount, result.logsCount),

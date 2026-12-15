@@ -10,6 +10,6 @@ public class SinceWhenApp extends Application {
     public void onCreate() {
         super.onCreate();
         NotificationHelper.createChannel(this);
-        ReminderScheduler.scheduleDailyReminderIfEnabled(this);
+        ReminderScheduler.scheduleNextCheckAsync(this);
     }
 }

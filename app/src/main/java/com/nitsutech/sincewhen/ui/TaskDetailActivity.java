@@ -32,6 +32,7 @@ import com.nitsutech.sincewhen.data.TaskRepository;
 import com.nitsutech.sincewhen.model.IntervalUnit;
 import com.nitsutech.sincewhen.model.TaskCategory;
 import com.nitsutech.sincewhen.notification.NotificationHelper;
+import com.nitsutech.sincewhen.notification.NotificationPreferences;
 import com.nitsutech.sincewhen.util.DateCalculator;
 import com.nitsutech.sincewhen.util.IconCatalog;
 
@@ -59,6 +60,7 @@ public class TaskDetailActivity extends AppCompatActivity implements HistoryAdap
     private TextView detailNextDueText;
     private TextView detailFollowingText;
     private TextView detailFollowingExplainer;
+    private TextView detailReminderScheduleText;
     private MaterialButton btnDetailResetDefault;
     private TextView detailStatCompletions;
     private TextView detailStatAvgGap;
@@ -94,6 +96,7 @@ public class TaskDetailActivity extends AppCompatActivity implements HistoryAdap
         detailNextDueText = findViewById(R.id.detailNextDueText);
         detailFollowingText = findViewById(R.id.detailFollowingText);
         detailFollowingExplainer = findViewById(R.id.detailFollowingExplainer);
+        detailReminderScheduleText = findViewById(R.id.detailReminderScheduleText);
         btnDetailResetDefault = findViewById(R.id.btnDetailResetDefault);
         detailStatCompletions = findViewById(R.id.detailStatCompletions);
         detailStatAvgGap = findViewById(R.id.detailStatAvgGap);
@@ -215,6 +218,37 @@ public class TaskDetailActivity extends AppCompatActivity implements HistoryAdap
         long followingEpochDay = DateCalculator.getFollowingDueEpochDay(task);
         detailFollowingText.setText(DateCalculator.formatMediumDate(followingEpochDay));
         detailFollowingExplainer.setText(getString(R.string.detail_following_explainer, freqStr));
+
+        if (!task.notificationsEnabled) {
+            detailReminderScheduleText.setText(R.string.detail_reminder_off);
+        } else {
+            String alertMode = getString(task.soundAndVibrate ? R.string.alert_mode_sound : R.string.alert_mode_silent);
+            if (task.isAllDay) {
+                String allDayTime = NotificationPreferences.formatTime(
+                        NotificationPreferences.getAllDayReminderHour(this),
+                        NotificationPreferences.getAllDayReminderMinute(this)
+                );
+                detailReminderScheduleText.setText(
+                        getString(R.string.detail_reminder_all_day, allDayTime) + " (" + alertMode + ")"
+                );
+            } else {
+                String timeStr = NotificationPreferences.formatTime(task.reminderHour, task.reminderMinute);
+                detailReminderScheduleText.setText(
+                        getString(
+                                R.string.detail_reminder_timed,
+                                timeStr,
+                                formatRepeatLabel(task.repeatIntervalMinutes)
+                        ) + " (" + alertMode + ")"
+                );
+            }
+        }
+    }
+
+    private String formatRepeatLabel(int minutes) {
+        if (minutes <= 30) return getString(R.string.repeat_interval_30m);
+        if (minutes >= 180) return getString(R.string.repeat_interval_3h);
+        if (minutes >= 120) return getString(R.string.repeat_interval_2h);
+        return getString(R.string.repeat_interval_1h);
     }
 
     private void renderHistory(@Nullable List<CompletionLogEntity> logs) {
@@ -295,15 +329,16 @@ public class TaskDetailActivity extends AppCompatActivity implements HistoryAdap
             new MaterialAlertDialogBuilder(this)
                     .setTitle(R.string.btn_reschedule_next)
                     .setMessage(msg)
-                    .setPositiveButton(R.string.btn_confirm, (d, w) ->
-                            repository.rescheduleNextDate(currentTask.id, newNextEpochDay, () ->
-                                    Toast.makeText(
-                                            this,
-                                            getString(R.string.task_rescheduled_msg, DateCalculator.formatMediumDate(newNextEpochDay)),
-                                            Toast.LENGTH_SHORT
-                                    ).show()
-                            )
-                    )
+                    .setPositiveButton(R.string.btn_confirm, (d, w) -> {
+                        NotificationHelper.cancelTaskNotification(this, currentTask.id);
+                        repository.rescheduleNextDate(currentTask.id, newNextEpochDay, () ->
+                                Toast.makeText(
+                                        this,
+                                        getString(R.string.task_rescheduled_msg, DateCalculator.formatMediumDate(newNextEpochDay)),
+                                        Toast.LENGTH_SHORT
+                                ).show()
+                        );
+                    })
                     .setNegativeButton(R.string.action_cancel, null)
                     .show();
         });

@@ -93,7 +93,7 @@ public class MainActivity extends AppCompatActivity implements TaskAdapter.Liste
     private final ActivityResultLauncher<String> notificationPermLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
                 if (granted) {
-                    ReminderScheduler.scheduleDailyReminderIfEnabled(this);
+                    ReminderScheduler.scheduleNextCheckAsync(this);
                 }
             });
 
@@ -492,6 +492,7 @@ public class MainActivity extends AppCompatActivity implements TaskAdapter.Liste
                     .setTitle(R.string.action_reschedule)
                     .setMessage(previewMsg)
                     .setPositiveButton(R.string.btn_confirm, (d, w) -> {
+                        NotificationHelper.cancelTaskNotification(this, task.id);
                         repository.rescheduleNextDate(task.id, newNextEpochDay, () ->
                                 Snackbar.make(
                                         mainRoot,

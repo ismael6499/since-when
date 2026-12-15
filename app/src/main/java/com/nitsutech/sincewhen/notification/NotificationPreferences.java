@@ -7,8 +7,8 @@ public final class NotificationPreferences {
 
     private static final String PREFS_NAME = "sincewhen_prefs";
     private static final String KEY_ENABLED = "daily_reminders_enabled";
-    private static final String KEY_HOUR = "reminder_hour";
-    private static final String KEY_MINUTE = "reminder_minute";
+    private static final String KEY_ALL_DAY_HOUR = "all_day_reminder_hour";
+    private static final String KEY_ALL_DAY_MINUTE = "all_day_reminder_minute";
     private static final String KEY_DAY_BEFORE = "day_before_enabled";
 
     private NotificationPreferences() {
@@ -26,18 +26,18 @@ public final class NotificationPreferences {
         prefs(context).edit().putBoolean(KEY_ENABLED, enabled).apply();
     }
 
-    public static int getReminderHour(Context context) {
-        return prefs(context).getInt(KEY_HOUR, 9);
+    public static int getAllDayReminderHour(Context context) {
+        return prefs(context).getInt(KEY_ALL_DAY_HOUR, 10);
     }
 
-    public static int getReminderMinute(Context context) {
-        return prefs(context).getInt(KEY_MINUTE, 0);
+    public static int getAllDayReminderMinute(Context context) {
+        return prefs(context).getInt(KEY_ALL_DAY_MINUTE, 0);
     }
 
-    public static void setReminderTime(Context context, int hour, int minute) {
+    public static void setAllDayReminderTime(Context context, int hour, int minute) {
         prefs(context).edit()
-                .putInt(KEY_HOUR, hour)
-                .putInt(KEY_MINUTE, minute)
+                .putInt(KEY_ALL_DAY_HOUR, hour)
+                .putInt(KEY_ALL_DAY_MINUTE, minute)
                 .apply();
     }
 

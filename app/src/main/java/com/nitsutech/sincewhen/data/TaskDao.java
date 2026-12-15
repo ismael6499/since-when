@@ -26,6 +26,9 @@ public interface TaskDao {
     @Query("SELECT * FROM tasks WHERE notificationsEnabled = 1 AND nextDueEpochDay <= :maxEpochDay ORDER BY nextDueEpochDay ASC")
     List<TaskEntity> getDueTasksForNotificationSync(long maxEpochDay);
 
+    @Query("SELECT * FROM tasks WHERE notificationsEnabled = 1 ORDER BY nextDueEpochDay ASC")
+    List<TaskEntity> getNotificationEnabledTasksSync();
+
     @Insert
     long insertTask(TaskEntity task);
 
@@ -40,6 +43,9 @@ public interface TaskDao {
 
     @Query("DELETE FROM tasks")
     void deleteAllTasks();
+
+    @Query("UPDATE tasks SET soundAndVibrate = :soundAndVibrate")
+    void setAllSoundAndVibrateSync(boolean soundAndVibrate);
 
     // Completion logs
     @Query("SELECT * FROM completion_logs WHERE taskId = :taskId ORDER BY completedEpochDay DESC, id DESC")

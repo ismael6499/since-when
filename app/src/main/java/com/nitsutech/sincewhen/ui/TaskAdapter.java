@@ -22,6 +22,7 @@ import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.nitsutech.sincewhen.R;
 import com.nitsutech.sincewhen.data.TaskEntity;
 import com.nitsutech.sincewhen.model.IntervalUnit;
+import com.nitsutech.sincewhen.notification.NotificationPreferences;
 import com.nitsutech.sincewhen.util.DateCalculator;
 import com.nitsutech.sincewhen.util.IconCatalog;
 
@@ -60,7 +61,13 @@ public class TaskAdapter extends ListAdapter<TaskEntity, TaskAdapter.TaskViewHol
                     && Objects.equals(oldItem.intervalUnit, newItem.intervalUnit)
                     && Objects.equals(oldItem.lastDoneEpochDay, newItem.lastDoneEpochDay)
                     && oldItem.nextDueEpochDay == newItem.nextDueEpochDay
-                    && oldItem.isRescheduled == newItem.isRescheduled;
+                    && oldItem.isRescheduled == newItem.isRescheduled
+                    && oldItem.notificationsEnabled == newItem.notificationsEnabled
+                    && oldItem.soundAndVibrate == newItem.soundAndVibrate
+                    && oldItem.isAllDay == newItem.isAllDay
+                    && oldItem.reminderHour == newItem.reminderHour
+                    && oldItem.reminderMinute == newItem.reminderMinute
+                    && oldItem.repeatIntervalMinutes == newItem.repeatIntervalMinutes;
         }
     };
 
@@ -123,7 +130,24 @@ public class TaskAdapter extends ListAdapter<TaskEntity, TaskAdapter.TaskViewHol
 
             IntervalUnit unit = IntervalUnit.fromKey(task.intervalUnit);
             String intervalLabel = unit.formatCount(ctx, task.intervalValue);
-            intervalText.setText(ctx.getString(R.string.card_interval_label, intervalLabel));
+            String freqPart = ctx.getString(R.string.card_interval_label, intervalLabel);
+            if (task.notificationsEnabled) {
+                String schedulePart;
+                if (task.isAllDay) {
+                    String allDayTime = NotificationPreferences.formatTime(
+                            NotificationPreferences.getAllDayReminderHour(ctx),
+                            NotificationPreferences.getAllDayReminderMinute(ctx)
+                    );
+                    schedulePart = ctx.getString(R.string.card_schedule_all_day, allDayTime);
+                } else {
+                    String timeStr = NotificationPreferences.formatTime(task.reminderHour, task.reminderMinute);
+                    schedulePart = ctx.getString(R.string.card_schedule_timed, timeStr, formatRepeatLabel(ctx, task.repeatIntervalMinutes));
+                }
+                String modePart = ctx.getString(task.soundAndVibrate ? R.string.alert_mode_sound : R.string.alert_mode_silent);
+                intervalText.setText(freqPart + "  ·  " + schedulePart + "  ·  " + modePart);
+            } else {
+                intervalText.setText(freqPart);
+            }
             rescheduledBadgeText.setVisibility(task.isRescheduled ? View.VISIBLE : View.GONE);
 
             // Last done
@@ -185,6 +209,13 @@ public class TaskAdapter extends ListAdapter<TaskEntity, TaskAdapter.TaskViewHol
             itemView.setOnClickListener(v -> listener.onTaskClicked(task));
             btnCardDone.setOnClickListener(v -> listener.onQuickDoneClicked(task));
             btnCardReschedule.setOnClickListener(v -> listener.onQuickRescheduleClicked(task));
+        }
+
+        private static String formatRepeatLabel(Context ctx, int minutes) {
+            if (minutes <= 30) return ctx.getString(R.string.repeat_interval_30m);
+            if (minutes >= 180) return ctx.getString(R.string.repeat_interval_3h);
+            if (minutes >= 120) return ctx.getString(R.string.repeat_interval_2h);
+            return ctx.getString(R.string.repeat_interval_1h);
         }
     }
 }

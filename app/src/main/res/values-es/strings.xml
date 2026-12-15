@@ -97,6 +97,8 @@
     <string name="template_plants">Fertilizar plantas de interior</string>
     <string name="template_coffee">Descalcificar cafetera</string>
     <string name="template_backup">Backup de notebook y fotos</string>
+    <string name="template_dehumidifier">Limpiar deshumidificador</string>
+    <string name="template_ear_cleaning">Limpiar orejas / oídos</string>
     <string name="template_added_msg">Se agregó "%1$s"</string>
 
     <!-- Add / Edit Task Screen -->
@@ -125,6 +127,22 @@
     <string name="preview_following_line">Siguiente de la siguiente (auto): %1$s (+%2$s)</string>
     <string name="preview_rescheduled_hint">Próxima fecha reprogramada — la subsiguiente se recalcula desde ella con tu frecuencia por defecto.</string>
     <string name="label_notifications_toggle">Recordarme cuando toque</string>
+    <string name="label_sound_vibrate_toggle">Sonido y vibración (apagado = silencio)</string>
+    <string name="alert_mode_silent">Silencio</string>
+    <string name="alert_mode_sound">Sonido y vibración</string>
+    <string name="label_all_day_toggle">Todo el día (una sola vez a las %1$s)</string>
+    <string name="label_reminder_time_row">Hora del recordatorio</string>
+    <string name="label_repeat_interval">Repetir mientras siga pendiente</string>
+    <string name="repeat_interval_30m">30 min</string>
+    <string name="repeat_interval_1h">1 hora</string>
+    <string name="repeat_interval_2h">2 horas</string>
+    <string name="repeat_interval_3h">3 horas</string>
+    <string name="card_schedule_all_day">Todo el día (%1$s)</string>
+    <string name="card_schedule_timed">%1$s · cada %2$s</string>
+    <string name="detail_reminder_header">Horario del recordatorio</string>
+    <string name="detail_reminder_off">Notificaciones desactivadas</string>
+    <string name="detail_reminder_all_day">Todo el día — una sola vez a las %1$s</string>
+    <string name="detail_reminder_timed">Desde las %1$s — repite cada %2$s hasta cumplirla o posponerla</string>
     <string name="discard_changes_title">¿Descartar cambios?</string>
     <string name="discard_changes_msg">Tenés cambios sin guardar en esta tarea.</string>
     <string name="btn_discard">Descartar</string>
@@ -167,11 +185,17 @@
     <string name="title_settings">Ajustes</string>
     <string name="settings_notifications_section">Recordatorios y Notificaciones</string>
     <string name="settings_daily_reminders">Recordatorios diarios</string>
-    <string name="settings_daily_reminders_desc">Avisar cuando una tarea llega a su fecha programada</string>
-    <string name="settings_reminder_time">Hora del recordatorio</string>
+    <string name="settings_daily_reminders_desc">Las tareas de todo el día avisan una vez a las %1$s; las con hora arrancan a su hora y repiten cada hora hasta cumplirlas o posponerlas.</string>
+    <string name="settings_reminder_time">Hora para tareas de todo el día</string>
+    <string name="settings_exact_alarm_missing">El permiso de alarmas exactas está desactivado. Tocá para permitir repeticiones puntuales cada hora.</string>
     <string name="settings_day_before">Aviso el día anterior</string>
     <string name="settings_day_before_desc">Incluir también tareas que vencen mañana en el resumen</string>
     <string name="settings_test_notification">Enviar notificación de prueba</string>
+    <string name="settings_bulk_alert_title">Aplicar sonido/silencio a todas las tareas</string>
+    <string name="settings_mute_all">Poner todas en silencio</string>
+    <string name="settings_alert_all">Sonido y vibración en todas</string>
+    <string name="settings_all_muted_msg">Todas las tareas quedaron en silencio</string>
+    <string name="settings_all_alert_msg">Todas las tareas quedaron con sonido y vibración</string>
     <string name="settings_notification_permission_missing">El permiso de notificaciones está desactivado. Tocá para habilitarlo.</string>
     <string name="settings_backup_section">Backup Local en JSON</string>
     <string name="settings_export_json">Exportar backup (.json)</string>
@@ -188,8 +212,10 @@
     <string name="settings_version">SinceWhen v%1$s</string>
 
     <!-- Notifications -->
-    <string name="notif_channel_name">Recordatorios de Tareas</string>
-    <string name="notif_channel_desc">Avisos cuando una tarea periódica toca hoy o está vencida</string>
+    <string name="notif_channel_silent_name">Recordatorios de Tareas (Silencio)</string>
+    <string name="notif_channel_silent_desc">Notificaciones silenciosas cuando una tarea toca hoy o está vencida</string>
+    <string name="notif_channel_alert_name">Recordatorios de Tareas (Sonido y Vibración)</string>
+    <string name="notif_channel_alert_desc">Alertas con sonido y vibración cuando una tarea toca hoy o está vencida</string>
     <string name="notif_title_single">Toca: %1$s</string>
     <string name="notif_body_overdue">Vencida hace %1$d días · Tocá para abrir o marcar hecha</string>
     <string name="notif_body_today">Programada para hoy · Siguiente después de hoy: %1$s</string>
@@ -219,6 +245,7 @@
     <string name="icon_eye">Lentes de contacto / Ojos</string>
     <string name="icon_sunscreen">Protector solar / Skincare</string>
     <string name="icon_perfume">Perfume / Fragancia</string>
+    <string name="icon_ear">Orejas / Oídos</string>
     <string name="icon_pill">Pastillas / Suplementos</string>
     <string name="icon_medical">Médico / Botiquín</string>
     <string name="icon_heart">Corazón / Chequeo</string>
@@ -239,6 +266,7 @@
     <string name="icon_window">Ventanas / Persianas</string>
     <string name="icon_fridge">Heladera / Freezer</string>
     <string name="icon_water_drop">Agua / Bidón</string>
+    <string name="icon_dehumidifier">Deshumidificador</string>
     <string name="icon_broom">Escoba / Barrer</string>
     <string name="icon_vacuum">Aspiradora</string>
     <string name="icon_laundry">Lavarropas / Ropa</string>

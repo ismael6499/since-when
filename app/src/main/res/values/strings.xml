@@ -97,6 +97,8 @@
     <string name="template_plants">Fertilize indoor plants</string>
     <string name="template_coffee">Descale coffee maker</string>
     <string name="template_backup">Backup laptop &amp; photos</string>
+    <string name="template_dehumidifier">Clean dehumidifier</string>
+    <string name="template_ear_cleaning">Clean ears</string>
     <string name="template_added_msg">Added "%1$s"</string>
 
     <!-- Add / Edit Task Screen -->
@@ -125,6 +127,22 @@
     <string name="preview_following_line">Next after next (auto): %1$s (+%2$s)</string>
     <string name="preview_rescheduled_hint">Custom next date active — following date recalculates from it using your default interval.</string>
     <string name="label_notifications_toggle">Remind me when due</string>
+    <string name="label_sound_vibrate_toggle">Sound &amp; vibration (off = silent)</string>
+    <string name="alert_mode_silent">Silent</string>
+    <string name="alert_mode_sound">Sound &amp; vibrate</string>
+    <string name="label_all_day_toggle">All day (once at %1$s)</string>
+    <string name="label_reminder_time_row">Reminder time</string>
+    <string name="label_repeat_interval">Repeat while pending</string>
+    <string name="repeat_interval_30m">30 min</string>
+    <string name="repeat_interval_1h">1 hour</string>
+    <string name="repeat_interval_2h">2 hours</string>
+    <string name="repeat_interval_3h">3 hours</string>
+    <string name="card_schedule_all_day">All day (%1$s)</string>
+    <string name="card_schedule_timed">%1$s · every %2$s</string>
+    <string name="detail_reminder_header">Reminder schedule</string>
+    <string name="detail_reminder_off">Notifications disabled</string>
+    <string name="detail_reminder_all_day">All day — once at %1$s</string>
+    <string name="detail_reminder_timed">Starts at %1$s — repeats every %2$s until done or snoozed</string>
     <string name="discard_changes_title">Discard changes?</string>
     <string name="discard_changes_msg">You have unsaved edits for this task.</string>
     <string name="btn_discard">Discard</string>
@@ -167,11 +185,17 @@
     <string name="title_settings">Settings</string>
     <string name="settings_notifications_section">Reminders &amp; Notifications</string>
     <string name="settings_daily_reminders">Daily due-task reminders</string>
-    <string name="settings_daily_reminders_desc">Notify when a task reaches its scheduled date</string>
-    <string name="settings_reminder_time">Reminder time</string>
+    <string name="settings_daily_reminders_desc">All-day tasks notify once at %1$s; timed tasks start at their chosen hour and repeat hourly until done or snoozed.</string>
+    <string name="settings_reminder_time">All-day reminder time</string>
+    <string name="settings_exact_alarm_missing">Exact alarm permission is off. Tap to allow punctual hourly repeats.</string>
     <string name="settings_day_before">Day-before heads-up</string>
     <string name="settings_day_before_desc">Also include tasks due tomorrow in the daily summary</string>
     <string name="settings_test_notification">Send test notification</string>
+    <string name="settings_bulk_alert_title">Apply alert mode to all tasks</string>
+    <string name="settings_mute_all">Set all silent</string>
+    <string name="settings_alert_all">Sound &amp; vibrate all</string>
+    <string name="settings_all_muted_msg">All tasks set to silent notifications</string>
+    <string name="settings_all_alert_msg">All tasks set to sound &amp; vibration</string>
     <string name="settings_notification_permission_missing">Notification permission is disabled. Tap to allow.</string>
     <string name="settings_backup_section">Local JSON Backup</string>
     <string name="settings_export_json">Export backup (.json)</string>
@@ -188,8 +212,10 @@
     <string name="settings_version">SinceWhen v%1$s</string>
 
     <!-- Notifications -->
-    <string name="notif_channel_name">Task Reminders</string>
-    <string name="notif_channel_desc">Reminders when recurring tasks are due or overdue</string>
+    <string name="notif_channel_silent_name">Task Reminders (Silent)</string>
+    <string name="notif_channel_silent_desc">Silent notifications when recurring tasks are due or overdue</string>
+    <string name="notif_channel_alert_name">Task Reminders (Sound &amp; Vibrate)</string>
+    <string name="notif_channel_alert_desc">Sound and vibration alerts when recurring tasks are due or overdue</string>
     <string name="notif_title_single">Due: %1$s</string>
     <string name="notif_body_overdue">Overdue by %1$d days · Tap to open or mark done</string>
     <string name="notif_body_today">Scheduled for today · Next after today: %1$s</string>
@@ -219,6 +245,7 @@
     <string name="icon_eye">Contact lenses / Eyes</string>
     <string name="icon_sunscreen">Sunscreen / Skincare</string>
     <string name="icon_perfume">Perfume / Fragrance</string>
+    <string name="icon_ear">Ears / Hearing</string>
     <string name="icon_pill">Pills / Supplements</string>
     <string name="icon_medical">Doctor / First aid</string>
     <string name="icon_heart">Heart / Checkup</string>
@@ -239,6 +266,7 @@
     <string name="icon_window">Windows / Blinds</string>
     <string name="icon_fridge">Fridge / Freezer</string>
     <string name="icon_water_drop">Water / Tank</string>
+    <string name="icon_dehumidifier">Dehumidifier</string>
     <string name="icon_broom">Broom / Sweep</string>
     <string name="icon_vacuum">Vacuum</string>
     <string name="icon_laundry">Washing machine</string>

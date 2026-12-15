@@ -31,9 +31,11 @@ public class NotificationActionReceiver extends BroadcastReceiver {
                 if (ACTION_MARK_DONE.equals(action)) {
                     repo.markDoneSyncInternal(taskId, today, "");
                     NotificationHelper.cancelTaskNotification(appCtx, taskId);
+                    ReminderScheduler.scheduleNextCheckSync(appCtx);
                 } else if (ACTION_SNOOZE_ONE_DAY.equals(action)) {
                     repo.rescheduleNextDateSyncInternal(taskId, today + 1);
                     NotificationHelper.cancelTaskNotification(appCtx, taskId);
+                    ReminderScheduler.scheduleNextCheckSync(appCtx);
                 }
             } finally {
                 pendingResult.finish();

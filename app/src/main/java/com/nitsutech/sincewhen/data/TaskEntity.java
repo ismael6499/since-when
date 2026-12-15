@@ -39,6 +39,20 @@ public class TaskEntity {
 
     public boolean notificationsEnabled = true;
 
+    public boolean soundAndVibrate = false;
+
+    public boolean isAllDay = false;
+
+    public int reminderHour = 13;
+
+    public int reminderMinute = 0;
+
+    public int repeatIntervalMinutes = 60;
+
+    public long lastNotifiedEpochDay = -1L;
+
+    public long lastNotifiedAtMillis = 0L;
+
     public long createdAtMillis;
 
     public long updatedAtMillis;

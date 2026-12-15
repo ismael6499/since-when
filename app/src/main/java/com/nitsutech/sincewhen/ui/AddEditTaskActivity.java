@@ -25,11 +25,14 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
+import com.google.android.material.timepicker.MaterialTimePicker;
+import com.google.android.material.timepicker.TimeFormat;
 import com.nitsutech.sincewhen.R;
 import com.nitsutech.sincewhen.data.TaskEntity;
 import com.nitsutech.sincewhen.data.TaskRepository;
 import com.nitsutech.sincewhen.model.IntervalUnit;
 import com.nitsutech.sincewhen.model.TaskCategory;
+import com.nitsutech.sincewhen.notification.NotificationPreferences;
 import com.nitsutech.sincewhen.util.DateCalculator;
 import com.nitsutech.sincewhen.util.IconCatalog;
 
@@ -62,9 +65,16 @@ public class AddEditTaskActivity extends AppCompatActivity {
     private TextView previewFollowingText;
     private TextView previewRescheduledHint;
     private MaterialSwitch notificationsSwitch;
+    private View reminderOptionsCard;
+    private MaterialSwitch allDaySwitch;
+    private MaterialSwitch soundVibrateSwitch;
+    private View timedOptionsContainer;
+    private TextView txtTaskReminderTime;
+    private ChipGroup repeatIntervalChipGroup;
 
     private final Map<TaskCategory, Chip> categoryChips = new HashMap<>();
     private final Map<IntervalUnit, Chip> unitChips = new HashMap<>();
+    private final Map<Integer, Chip> repeatChips = new HashMap<>();
 
     private String selectedIconKey = "flashlight";
     private String selectedColorHex = IconCatalog.ACCENT_COLORS[0];
@@ -75,6 +85,10 @@ public class AddEditTaskActivity extends AppCompatActivity {
     private Long lastDoneEpochDay;
     private long nextDueEpochDay;
     private boolean customNextDueOverride = false;
+    private boolean isAllDay = false;
+    private int reminderHour = 13;
+    private int reminderMinute = 0;
+    private int repeatIntervalMinutes = 60;
     private boolean hasUserEdits = false;
     private boolean populatingUi = false;
 
@@ -95,6 +109,7 @@ public class AddEditTaskActivity extends AppCompatActivity {
         setupColorSwatches();
         setupCategoryChips();
         setupUnitChips();
+        setupRepeatChips();
         setupListeners();
         setupBackNavigation();
 
@@ -103,6 +118,7 @@ public class AddEditTaskActivity extends AppCompatActivity {
         } else {
             refreshIconAppearance();
             refreshScheduleViews();
+            refreshReminderViews();
         }
     }
 
@@ -124,6 +140,18 @@ public class AddEditTaskActivity extends AppCompatActivity {
         previewFollowingText = findViewById(R.id.previewFollowingText);
         previewRescheduledHint = findViewById(R.id.previewRescheduledHint);
         notificationsSwitch = findViewById(R.id.notificationsSwitch);
+        reminderOptionsCard = findViewById(R.id.reminderOptionsCard);
+        allDaySwitch = findViewById(R.id.allDaySwitch);
+        soundVibrateSwitch = findViewById(R.id.soundVibrateSwitch);
+        timedOptionsContainer = findViewById(R.id.timedOptionsContainer);
+        txtTaskReminderTime = findViewById(R.id.txtTaskReminderTime);
+        repeatIntervalChipGroup = findViewById(R.id.repeatIntervalChipGroup);
+
+        String allDayTimeStr = NotificationPreferences.formatTime(
+                NotificationPreferences.getAllDayReminderHour(this),
+                NotificationPreferences.getAllDayReminderMinute(this)
+        );
+        allDaySwitch.setText(getString(R.string.label_all_day_toggle, allDayTimeStr));
     }
 
     private void setupToolbar() {
@@ -205,6 +233,32 @@ public class AddEditTaskActivity extends AppCompatActivity {
         }
     }
 
+    private void setupRepeatChips() {
+        int[] minutesOptions = new int[]{30, 60, 120, 180};
+        int[] labelResOptions = new int[]{
+                R.string.repeat_interval_30m,
+                R.string.repeat_interval_1h,
+                R.string.repeat_interval_2h,
+                R.string.repeat_interval_3h
+        };
+        for (int i = 0; i < minutesOptions.length; i++) {
+            final int mins = minutesOptions[i];
+            Chip chip = new Chip(this);
+            chip.setText(labelResOptions[i]);
+            chip.setCheckable(true);
+            chip.setClickable(true);
+            if (mins == repeatIntervalMinutes) {
+                chip.setChecked(true);
+            }
+            chip.setOnClickListener(v -> {
+                repeatIntervalMinutes = mins;
+                hasUserEdits = true;
+            });
+            repeatIntervalChipGroup.addView(chip);
+            repeatChips.put(mins, chip);
+        }
+    }
+
     private void setupListeners() {
         findViewById(R.id.btnChooseIcon).setOnClickListener(v -> openIconPicker());
         selectedIconBadge.setOnClickListener(v -> openIconPicker());
@@ -282,7 +336,24 @@ public class AddEditTaskActivity extends AppCompatActivity {
             if (!populatingUi) {
                 hasUserEdits = true;
             }
+            refreshReminderViews();
         });
+
+        allDaySwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            isAllDay = isChecked;
+            if (!populatingUi) {
+                hasUserEdits = true;
+            }
+            refreshReminderViews();
+        });
+
+        soundVibrateSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (!populatingUi) {
+                hasUserEdits = true;
+            }
+        });
+
+        findViewById(R.id.rowTaskReminderTime).setOnClickListener(v -> openReminderTimePicker());
 
         findViewById(R.id.btnSaveTask).setOnClickListener(v -> saveTask());
     }
@@ -329,6 +400,12 @@ public class AddEditTaskActivity extends AppCompatActivity {
             nextDueEpochDay = task.nextDueEpochDay;
             customNextDueOverride = task.isRescheduled;
             notificationsSwitch.setChecked(task.notificationsEnabled);
+            soundVibrateSwitch.setChecked(task.soundAndVibrate);
+            isAllDay = task.isAllDay;
+            reminderHour = task.reminderHour;
+            reminderMinute = task.reminderMinute;
+            repeatIntervalMinutes = task.repeatIntervalMinutes > 0 ? task.repeatIntervalMinutes : 60;
+            allDaySwitch.setChecked(isAllDay);
 
             Chip catChip = categoryChips.get(selectedCategory);
             if (catChip != null) catChip.setChecked(true);
@@ -336,9 +413,13 @@ public class AddEditTaskActivity extends AppCompatActivity {
             Chip unitChip = unitChips.get(selectedUnit);
             if (unitChip != null) unitChip.setChecked(true);
 
+            Chip repeatChip = repeatChips.get(repeatIntervalMinutes);
+            if (repeatChip != null) repeatChip.setChecked(true);
+
             refreshColorSwatches();
             refreshIconAppearance();
             refreshScheduleViews();
+            refreshReminderViews();
             populatingUi = false;
             hasUserEdits = false;
         });
@@ -441,6 +522,29 @@ public class AddEditTaskActivity extends AppCompatActivity {
         previewRescheduledHint.setVisibility(customNextDueOverride ? View.VISIBLE : View.GONE);
     }
 
+    private void refreshReminderViews() {
+        boolean notifOn = notificationsSwitch.isChecked();
+        reminderOptionsCard.setVisibility(notifOn ? View.VISIBLE : View.GONE);
+        timedOptionsContainer.setVisibility((notifOn && !isAllDay) ? View.VISIBLE : View.GONE);
+        txtTaskReminderTime.setText(NotificationPreferences.formatTime(reminderHour, reminderMinute));
+    }
+
+    private void openReminderTimePicker() {
+        MaterialTimePicker picker = new MaterialTimePicker.Builder()
+                .setTimeFormat(TimeFormat.CLOCK_24H)
+                .setHour(reminderHour)
+                .setMinute(reminderMinute)
+                .setTitleText(R.string.label_reminder_time_row)
+                .build();
+        picker.addOnPositiveButtonClickListener(v -> {
+            reminderHour = picker.getHour();
+            reminderMinute = picker.getMinute();
+            hasUserEdits = true;
+            refreshReminderViews();
+        });
+        picker.show(getSupportFragmentManager(), "task_reminder_time_picker");
+    }
+
     private void saveTask() {
         String title = nameEditText.getText() == null ? "" : nameEditText.getText().toString().trim();
         if (title.isEmpty()) {
@@ -473,6 +577,11 @@ public class AddEditTaskActivity extends AppCompatActivity {
             editingTask.nextDueEpochDay = nextDueEpochDay;
             editingTask.isRescheduled = customNextDueOverride;
             editingTask.notificationsEnabled = notificationsSwitch.isChecked();
+            editingTask.soundAndVibrate = soundVibrateSwitch.isChecked();
+            editingTask.isAllDay = isAllDay;
+            editingTask.reminderHour = reminderHour;
+            editingTask.reminderMinute = reminderMinute;
+            editingTask.repeatIntervalMinutes = repeatIntervalMinutes;
             repository.updateTask(editingTask, this::finish);
         } else {
             TaskEntity entity = new TaskEntity();
@@ -487,6 +596,11 @@ public class AddEditTaskActivity extends AppCompatActivity {
             entity.nextDueEpochDay = nextDueEpochDay;
             entity.isRescheduled = customNextDueOverride;
             entity.notificationsEnabled = notificationsSwitch.isChecked();
+            entity.soundAndVibrate = soundVibrateSwitch.isChecked();
+            entity.isAllDay = isAllDay;
+            entity.reminderHour = reminderHour;
+            entity.reminderMinute = reminderMinute;
+            entity.repeatIntervalMinutes = repeatIntervalMinutes;
             repository.createTask(entity, "", id -> finish());
         }
     }

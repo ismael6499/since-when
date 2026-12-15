@@ -32,13 +32,13 @@
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/label_task_name">
+                android:hint="@string/label_task_name"
+                app:placeholderText="@string/hint_task_name">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/nameEditText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="@string/hint_task_name"
                     android:inputType="textCapSentences"
                     android:maxLines="2" />
             </com.google.android.material.textfield.TextInputLayout>
@@ -48,13 +48,13 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="@string/label_notes">
+                android:hint="@string/label_notes"
+                app:placeholderText="@string/hint_notes">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/notesEditText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="@string/hint_notes"
                     android:inputType="textCapSentences|textMultiLine"
                     android:maxLines="3" />
             </com.google.android.material.textfield.TextInputLayout>
@@ -102,8 +102,11 @@
                 android:id="@+id/colorSwatchesRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:orientation="horizontal" />
+                android:layout_marginTop="8dp"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:orientation="horizontal"
+                android:padding="4dp" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -146,7 +149,7 @@
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/intervalValueLayout"
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                    android:layout_width="110dp"
+                    android:layout_width="96dp"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="10dp"
                     android:hint="@string/hint_interval_value">
@@ -366,6 +369,102 @@
                 android:layout_marginTop="14dp"
                 android:checked="true"
                 android:text="@string/label_notifications_toggle" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/reminderOptionsCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                app:cardBackgroundColor="@color/md_theme_surface"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/md_theme_outlineVariant"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/allDaySwitch"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:checked="false"
+                        android:text="@string/label_all_day_toggle" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/soundVibrateSwitch"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:checked="false"
+                        android:text="@string/label_sound_vibrate_toggle" />
+
+                    <LinearLayout
+                        android:id="@+id/timedOptionsContainer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="vertical">
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginBottom="10dp"
+                            android:background="@color/md_theme_outlineVariant" />
+
+                        <LinearLayout
+                            android:id="@+id/rowTaskReminderTime"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="?attr/selectableItemBackground"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingVertical="6dp">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/label_reminder_time_row"
+                                android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+                                android:textColor="@color/md_theme_onSurface" />
+
+                            <TextView
+                                android:id="@+id/txtTaskReminderTime"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                                android:textColor="@color/md_theme_primary"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="@string/label_repeat_interval"
+                            android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
+                            android:textColor="@color/md_theme_onSurfaceVariant" />
+
+                        <HorizontalScrollView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:scrollbars="none">
+
+                            <com.google.android.material.chip.ChipGroup
+                                android:id="@+id/repeatIntervalChipGroup"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                app:selectionRequired="true"
+                                app:singleLine="true"
+                                app:singleSelection="true" />
+                        </HorizontalScrollView>
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSaveTask"
