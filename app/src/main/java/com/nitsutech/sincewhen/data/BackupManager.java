@@ -25,7 +25,7 @@ import java.util.concurrent.Executors;
 public final class BackupManager {
 
     public static final class BackupPayload {
-        public int version = 3;
+        public int version = 4;
         public long exportedAtMillis;
         public List<TaskEntity> tasks = new ArrayList<>();
         public List<CompletionLogEntity> logs = new ArrayList<>();
@@ -143,7 +143,7 @@ public final class BackupManager {
                         }
                         if (src.reminderHour < 0 || src.reminderHour > 23) src.reminderHour = 13;
                         if (src.reminderMinute < 0 || src.reminderMinute > 59) src.reminderMinute = 0;
-                        if (src.repeatIntervalMinutes < 15) src.repeatIntervalMinutes = 60;
+                        if (src.repeatIntervalMinutes < 1) src.repeatIntervalMinutes = 60;
                         src.lastNotifiedEpochDay = -1L;
                         src.lastNotifiedAtMillis = 0L;
                         long newId = dao.insertTask(src);

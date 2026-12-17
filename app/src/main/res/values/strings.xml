@@ -55,6 +55,7 @@
     <string name="last_done_today">Last: Today (%1$s)</string>
     <string name="last_done_yesterday">Last: Yesterday (%1$s)</string>
     <string name="last_done_days_ago">Last: %1$d days ago (%2$s)</string>
+    <string name="last_done_future">Scheduled: %1$s</string>
 
     <string name="card_next_and_following">Next: %1$s  ·  Then: %2$s</string>
     <string name="card_interval_label">Every %1$s</string>
@@ -116,9 +117,13 @@
     <string name="hint_interval_value">Number</string>
     <string name="error_interval_invalid">Enter a number of 1 or more</string>
     <string name="label_dates_schedule">Dates &amp; schedule</string>
-    <string name="label_last_done_picker">Last done</string>
+    <string name="schedule_mode_already_done">Already did it before</string>
+    <string name="schedule_mode_first_upcoming">Schedule first time</string>
+    <string name="label_last_done_picker">Last done (past or today)</string>
     <string name="label_next_due_picker">Next due date</string>
+    <string name="label_first_due_picker">First / Next due date</string>
     <string name="btn_set_today">Today</string>
+    <string name="btn_set_tomorrow">Tomorrow</string>
     <string name="btn_set_never">Never</string>
     <string name="btn_pick_date">Pick date</string>
     <string name="btn_reset_to_default">Reset to default</string>
@@ -130,13 +135,21 @@
     <string name="label_sound_vibrate_toggle">Sound &amp; vibration (off = silent)</string>
     <string name="alert_mode_silent">Silent</string>
     <string name="alert_mode_sound">Sound &amp; vibrate</string>
-    <string name="label_all_day_toggle">All day (once at %1$s)</string>
+    <string name="label_all_day_toggle">All day (notifies once per day)</string>
     <string name="label_reminder_time_row">Reminder time</string>
     <string name="label_repeat_interval">Repeat while pending</string>
-    <string name="repeat_interval_30m">30 min</string>
-    <string name="repeat_interval_1h">1 hour</string>
-    <string name="repeat_interval_2h">2 hours</string>
-    <string name="repeat_interval_3h">3 hours</string>
+    <string name="repeat_interval_custom">Custom…</string>
+    <string name="repeat_interval_custom_value">Custom (%1$s)</string>
+    <string name="custom_repeat_dialog_title">Custom repeat interval</string>
+    <string name="label_custom_hours">Hours</string>
+    <string name="label_custom_minutes">Minutes</string>
+    <string name="custom_repeat_helper">Enter between 1 minute and 24 hours.</string>
+    <string name="custom_repeat_preview_total">Repeats every %1$s while pending</string>
+    <string name="error_custom_repeat_range">Enter at least 1 minute (max 24 hours)</string>
+    <string name="duration_minutes_short">%1$d min</string>
+    <string name="duration_hour_one">%1$d hour</string>
+    <string name="duration_hours_many">%1$d hours</string>
+    <string name="duration_hours_minutes">%1$dh %2$dm</string>
     <string name="card_schedule_all_day">All day (%1$s)</string>
     <string name="card_schedule_timed">%1$s · every %2$s</string>
     <string name="detail_reminder_header">Reminder schedule</string>
@@ -185,8 +198,8 @@
     <string name="title_settings">Settings</string>
     <string name="settings_notifications_section">Reminders &amp; Notifications</string>
     <string name="settings_daily_reminders">Daily due-task reminders</string>
-    <string name="settings_daily_reminders_desc">All-day tasks notify once at %1$s; timed tasks start at their chosen hour and repeat hourly until done or snoozed.</string>
-    <string name="settings_reminder_time">All-day reminder time</string>
+    <string name="settings_daily_reminders_desc">All-day tasks notify once at their chosen time (default %1$s); timed tasks start at their chosen hour and repeat until done or snoozed.</string>
+    <string name="settings_reminder_time">Default all-day reminder time</string>
     <string name="settings_exact_alarm_missing">Exact alarm permission is off. Tap to allow punctual hourly repeats.</string>
     <string name="settings_day_before">Day-before heads-up</string>
     <string name="settings_day_before_desc">Also include tasks due tomorrow in the daily summary</string>

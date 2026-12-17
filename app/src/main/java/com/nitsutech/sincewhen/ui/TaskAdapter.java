@@ -133,15 +133,12 @@ public class TaskAdapter extends ListAdapter<TaskEntity, TaskAdapter.TaskViewHol
             String freqPart = ctx.getString(R.string.card_interval_label, intervalLabel);
             if (task.notificationsEnabled) {
                 String schedulePart;
+                String timeStr = NotificationPreferences.formatTime(task.reminderHour, task.reminderMinute);
                 if (task.isAllDay) {
-                    String allDayTime = NotificationPreferences.formatTime(
-                            NotificationPreferences.getAllDayReminderHour(ctx),
-                            NotificationPreferences.getAllDayReminderMinute(ctx)
-                    );
-                    schedulePart = ctx.getString(R.string.card_schedule_all_day, allDayTime);
+                    schedulePart = ctx.getString(R.string.card_schedule_all_day, timeStr);
                 } else {
-                    String timeStr = NotificationPreferences.formatTime(task.reminderHour, task.reminderMinute);
-                    schedulePart = ctx.getString(R.string.card_schedule_timed, timeStr, formatRepeatLabel(ctx, task.repeatIntervalMinutes));
+                    String repeatStr = DateCalculator.formatDurationMinutes(ctx, task.repeatIntervalMinutes);
+                    schedulePart = ctx.getString(R.string.card_schedule_timed, timeStr, repeatStr);
                 }
                 String modePart = ctx.getString(task.soundAndVibrate ? R.string.alert_mode_sound : R.string.alert_mode_silent);
                 intervalText.setText(freqPart + "  ·  " + schedulePart + "  ·  " + modePart);
@@ -156,7 +153,9 @@ public class TaskAdapter extends ListAdapter<TaskEntity, TaskAdapter.TaskViewHol
             } else {
                 long daysAgo = DateCalculator.daysBetween(task.lastDoneEpochDay, today);
                 String dateStr = DateCalculator.formatMediumDate(task.lastDoneEpochDay);
-                if (daysAgo == 0) {
+                if (daysAgo < 0) {
+                    lastDoneText.setText(ctx.getString(R.string.last_done_future, dateStr));
+                } else if (daysAgo == 0) {
                     lastDoneText.setText(ctx.getString(R.string.last_done_today, dateStr));
                 } else if (daysAgo == 1) {
                     lastDoneText.setText(ctx.getString(R.string.last_done_yesterday, dateStr));
@@ -209,13 +208,6 @@ public class TaskAdapter extends ListAdapter<TaskEntity, TaskAdapter.TaskViewHol
             itemView.setOnClickListener(v -> listener.onTaskClicked(task));
             btnCardDone.setOnClickListener(v -> listener.onQuickDoneClicked(task));
             btnCardReschedule.setOnClickListener(v -> listener.onQuickRescheduleClicked(task));
-        }
-
-        private static String formatRepeatLabel(Context ctx, int minutes) {
-            if (minutes <= 30) return ctx.getString(R.string.repeat_interval_30m);
-            if (minutes >= 180) return ctx.getString(R.string.repeat_interval_3h);
-            if (minutes >= 120) return ctx.getString(R.string.repeat_interval_2h);
-            return ctx.getString(R.string.repeat_interval_1h);
         }
     }
 }

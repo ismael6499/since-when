@@ -23,6 +23,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.datepicker.CalendarConstraints;
+import com.google.android.material.datepicker.DateValidatorPointBackward;
 import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.nitsutech.sincewhen.R;
@@ -190,7 +192,9 @@ public class TaskDetailActivity extends AppCompatActivity implements HistoryAdap
         } else {
             long daysAgo = DateCalculator.daysBetween(task.lastDoneEpochDay, today);
             String dateStr = DateCalculator.formatMediumDate(task.lastDoneEpochDay);
-            if (daysAgo == 0) {
+            if (daysAgo < 0) {
+                detailLastDoneText.setText(getString(R.string.last_done_future, dateStr));
+            } else if (daysAgo == 0) {
                 detailLastDoneText.setText(getString(R.string.last_done_today, dateStr));
             } else if (daysAgo == 1) {
                 detailLastDoneText.setText(getString(R.string.last_done_yesterday, dateStr));
@@ -223,32 +227,21 @@ public class TaskDetailActivity extends AppCompatActivity implements HistoryAdap
             detailReminderScheduleText.setText(R.string.detail_reminder_off);
         } else {
             String alertMode = getString(task.soundAndVibrate ? R.string.alert_mode_sound : R.string.alert_mode_silent);
+            String timeStr = NotificationPreferences.formatTime(task.reminderHour, task.reminderMinute);
             if (task.isAllDay) {
-                String allDayTime = NotificationPreferences.formatTime(
-                        NotificationPreferences.getAllDayReminderHour(this),
-                        NotificationPreferences.getAllDayReminderMinute(this)
-                );
                 detailReminderScheduleText.setText(
-                        getString(R.string.detail_reminder_all_day, allDayTime) + " (" + alertMode + ")"
+                        getString(R.string.detail_reminder_all_day, timeStr) + " (" + alertMode + ")"
                 );
             } else {
-                String timeStr = NotificationPreferences.formatTime(task.reminderHour, task.reminderMinute);
                 detailReminderScheduleText.setText(
                         getString(
                                 R.string.detail_reminder_timed,
                                 timeStr,
-                                formatRepeatLabel(task.repeatIntervalMinutes)
+                                DateCalculator.formatDurationMinutes(this, task.repeatIntervalMinutes)
                         ) + " (" + alertMode + ")"
                 );
             }
         }
-    }
-
-    private String formatRepeatLabel(int minutes) {
-        if (minutes <= 30) return getString(R.string.repeat_interval_30m);
-        if (minutes >= 180) return getString(R.string.repeat_interval_3h);
-        if (minutes >= 120) return getString(R.string.repeat_interval_2h);
-        return getString(R.string.repeat_interval_1h);
     }
 
     private void renderHistory(@Nullable List<CompletionLogEntity> logs) {
@@ -284,9 +277,13 @@ public class TaskDetailActivity extends AppCompatActivity implements HistoryAdap
 
     private void openDoneOnOtherDatePicker() {
         long today = DateCalculator.todayEpochDay();
+        CalendarConstraints constraints = new CalendarConstraints.Builder()
+                .setValidator(DateValidatorPointBackward.now())
+                .build();
         MaterialDatePicker<Long> picker = MaterialDatePicker.Builder.datePicker()
                 .setTitleText(R.string.picker_done_date_title)
                 .setSelection(DateCalculator.epochDayToUtcPickerMillis(today))
+                .setCalendarConstraints(constraints)
                 .build();
 
         picker.addOnPositiveButtonClickListener(selection -> {

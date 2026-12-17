@@ -55,6 +55,7 @@
     <string name="last_done_today">Última vez: Hoy (%1$s)</string>
     <string name="last_done_yesterday">Última vez: Ayer (%1$s)</string>
     <string name="last_done_days_ago">Última vez: Hace %1$d días (%2$s)</string>
+    <string name="last_done_future">Programada: %1$s</string>
 
     <string name="card_next_and_following">Próx.: %1$s  ·  Luego: %2$s</string>
     <string name="card_interval_label">Cada %1$s</string>
@@ -116,9 +117,13 @@
     <string name="hint_interval_value">Cantidad</string>
     <string name="error_interval_invalid">Ingresá un número mayor o igual a 1</string>
     <string name="label_dates_schedule">Fechas y programación</string>
-    <string name="label_last_done_picker">Última vez</string>
+    <string name="schedule_mode_already_done">Ya la hice antes</string>
+    <string name="schedule_mode_first_upcoming">Programar primera vez</string>
+    <string name="label_last_done_picker">Última vez (pasado o hoy)</string>
     <string name="label_next_due_picker">Próxima fecha</string>
+    <string name="label_first_due_picker">Primera / Próxima fecha</string>
     <string name="btn_set_today">Hoy</string>
+    <string name="btn_set_tomorrow">Mañana</string>
     <string name="btn_set_never">Nunca</string>
     <string name="btn_pick_date">Elegir fecha</string>
     <string name="btn_reset_to_default">Usar cálculo por defecto</string>
@@ -130,13 +135,21 @@
     <string name="label_sound_vibrate_toggle">Sonido y vibración (apagado = silencio)</string>
     <string name="alert_mode_silent">Silencio</string>
     <string name="alert_mode_sound">Sonido y vibración</string>
-    <string name="label_all_day_toggle">Todo el día (una sola vez a las %1$s)</string>
+    <string name="label_all_day_toggle">Todo el día (avisa una sola vez por día)</string>
     <string name="label_reminder_time_row">Hora del recordatorio</string>
     <string name="label_repeat_interval">Repetir mientras siga pendiente</string>
-    <string name="repeat_interval_30m">30 min</string>
-    <string name="repeat_interval_1h">1 hora</string>
-    <string name="repeat_interval_2h">2 horas</string>
-    <string name="repeat_interval_3h">3 horas</string>
+    <string name="repeat_interval_custom">Personalizado…</string>
+    <string name="repeat_interval_custom_value">Cada %1$s</string>
+    <string name="custom_repeat_dialog_title">Frecuencia de repetición</string>
+    <string name="label_custom_hours">Horas</string>
+    <string name="label_custom_minutes">Minutos</string>
+    <string name="custom_repeat_helper">Ingresá entre 1 minuto y 24 horas.</string>
+    <string name="custom_repeat_preview_total">Se repite cada %1$s mientras siga pendiente</string>
+    <string name="error_custom_repeat_range">Ingresá al menos 1 minuto (máx. 24 horas)</string>
+    <string name="duration_minutes_short">%1$d min</string>
+    <string name="duration_hour_one">%1$d hora</string>
+    <string name="duration_hours_many">%1$d horas</string>
+    <string name="duration_hours_minutes">%1$dh %2$dm</string>
     <string name="card_schedule_all_day">Todo el día (%1$s)</string>
     <string name="card_schedule_timed">%1$s · cada %2$s</string>
     <string name="detail_reminder_header">Horario del recordatorio</string>
@@ -185,8 +198,8 @@
     <string name="title_settings">Ajustes</string>
     <string name="settings_notifications_section">Recordatorios y Notificaciones</string>
     <string name="settings_daily_reminders">Recordatorios diarios</string>
-    <string name="settings_daily_reminders_desc">Las tareas de todo el día avisan una vez a las %1$s; las con hora arrancan a su hora y repiten cada hora hasta cumplirlas o posponerlas.</string>
-    <string name="settings_reminder_time">Hora para tareas de todo el día</string>
+    <string name="settings_daily_reminders_desc">Las tareas de todo el día avisan una vez a su hora elegida (por defecto %1$s); las con hora arrancan a su hora y repiten hasta cumplirlas o posponerlas.</string>
+    <string name="settings_reminder_time">Hora por defecto (todo el día)</string>
     <string name="settings_exact_alarm_missing">El permiso de alarmas exactas está desactivado. Tocá para permitir repeticiones puntuales cada hora.</string>
     <string name="settings_day_before">Aviso el día anterior</string>
     <string name="settings_day_before_desc">Incluir también tareas que vencen mañana en el resumen</string>

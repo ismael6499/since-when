@@ -1,5 +1,8 @@
 package com.nitsutech.sincewhen.util;
 
+import android.content.Context;
+
+import com.nitsutech.sincewhen.R;
 import com.nitsutech.sincewhen.data.TaskEntity;
 import com.nitsutech.sincewhen.model.IntervalUnit;
 
@@ -106,5 +109,18 @@ public final class DateCalculator {
 
     public static long epochDayToUtcPickerMillis(long epochDay) {
         return LocalDate.ofEpochDay(epochDay).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli();
+    }
+
+    public static String formatDurationMinutes(Context ctx, int totalMinutes) {
+        int safe = Math.max(1, totalMinutes);
+        int hours = safe / 60;
+        int mins = safe % 60;
+        if (hours == 0) {
+            return ctx.getString(R.string.duration_minutes_short, mins);
+        }
+        if (mins == 0) {
+            return ctx.getString(hours == 1 ? R.string.duration_hour_one : R.string.duration_hours_many, hours);
+        }
+        return ctx.getString(R.string.duration_hours_minutes, hours, mins);
     }
 }

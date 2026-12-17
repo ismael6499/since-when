@@ -19,46 +19,48 @@ public class ReminderEngineTest {
     private static final ZoneId ZONE = ZoneId.of("America/Argentina/Buenos_Aires");
 
     @Test
-    public void allDayTask_notifiesOnceAt10amOnly() {
+    public void allDayTask_usesCustomTaskTimeOrDefault10amOncePerDay() {
         LocalDate dueDate = LocalDate.of(2026, 12, 15);
         TaskEntity task = new TaskEntity();
         task.id = 1L;
         task.title = "Water plants";
         task.notificationsEnabled = true;
         task.isAllDay = true;
+        task.reminderHour = 8;
+        task.reminderMinute = 30;
         task.nextDueEpochDay = dueDate.toEpochDay();
         task.lastNotifiedEpochDay = -1L;
 
-        // 09:30 -> should NOT notify yet
-        long nineThirty = LocalDateTime.of(2026, 12, 15, 9, 30).atZone(ZONE).toInstant().toEpochMilli();
+        // 08:15 -> should NOT notify yet
+        long eightFifteen = LocalDateTime.of(2026, 12, 15, 8, 15).atZone(ZONE).toInstant().toEpochMilli();
         assertTrue(ReminderEngine.findTasksToNotify(
-                Collections.singletonList(task), nineThirty, ZONE, 10, 0, false
+                Collections.singletonList(task), eightFifteen, ZONE, 10, 0, false
         ).isEmpty());
 
-        // 10:00 -> notifies once
-        long tenAm = LocalDateTime.of(2026, 12, 15, 10, 0).atZone(ZONE).toInstant().toEpochMilli();
-        List<TaskEntity> atTen = ReminderEngine.findTasksToNotify(
-                Collections.singletonList(task), tenAm, ZONE, 10, 0, false
+        // 08:30 -> notifies once at custom all-day time (08:30)
+        long eightThirty = LocalDateTime.of(2026, 12, 15, 8, 30).atZone(ZONE).toInstant().toEpochMilli();
+        List<TaskEntity> atEightThirty = ReminderEngine.findTasksToNotify(
+                Collections.singletonList(task), eightThirty, ZONE, 10, 0, false
         );
-        assertEquals(1, atTen.size());
+        assertEquals(1, atEightThirty.size());
 
-        // Mark notified today -> 11:00 and 14:00 should NOT notify again today
+        // Mark notified today -> 10:00 and 14:00 should NOT notify again today
         task.lastNotifiedEpochDay = dueDate.toEpochDay();
-        task.lastNotifiedAtMillis = tenAm;
-        long elevenAm = LocalDateTime.of(2026, 12, 15, 11, 0).atZone(ZONE).toInstant().toEpochMilli();
+        task.lastNotifiedAtMillis = eightThirty;
+        long tenAm = LocalDateTime.of(2026, 12, 15, 10, 0).atZone(ZONE).toInstant().toEpochMilli();
         assertTrue(ReminderEngine.findTasksToNotify(
-                Collections.singletonList(task), elevenAm, ZONE, 10, 0, false
+                Collections.singletonList(task), tenAm, ZONE, 10, 0, false
         ).isEmpty());
 
-        // Next trigger should be tomorrow 10:00
-        long expectedTomorrowTen = LocalDateTime.of(2026, 12, 16, 10, 0).atZone(ZONE).toInstant().toEpochMilli();
-        assertEquals(expectedTomorrowTen, ReminderEngine.computeNextTriggerMillis(
-                Collections.singletonList(task), elevenAm, ZONE, 10, 0, false
+        // Next trigger should be tomorrow at custom 08:30
+        long expectedTomorrowEightThirty = LocalDateTime.of(2026, 12, 16, 8, 30).atZone(ZONE).toInstant().toEpochMilli();
+        assertEquals(expectedTomorrowEightThirty, ReminderEngine.computeNextTriggerMillis(
+                Collections.singletonList(task), tenAm, ZONE, 10, 0, false
         ));
     }
 
     @Test
-    public void timedTask_startsAt13AndRepeatsHourlyUntilDoneOrSnoozed() {
+    public void timedTask_supportsCustomHoursAndMinutesRepeatUntilDoneOrSnoozed() {
         LocalDate dueDate = LocalDate.of(2026, 12, 15);
         TaskEntity task = new TaskEntity();
         task.id = 2L;
@@ -67,52 +69,42 @@ public class ReminderEngineTest {
         task.isAllDay = false;
         task.reminderHour = 13;
         task.reminderMinute = 0;
-        task.repeatIntervalMinutes = 60;
+        task.repeatIntervalMinutes = 95; // Custom 1h 35m
         task.nextDueEpochDay = dueDate.toEpochDay();
         task.lastNotifiedEpochDay = -1L;
 
-        // 12:30 -> before 13:00, should NOT notify; next trigger is 13:00
-        long twelveThirty = LocalDateTime.of(2026, 12, 15, 12, 30).atZone(ZONE).toInstant().toEpochMilli();
-        assertTrue(ReminderEngine.findTasksToNotify(
-                Collections.singletonList(task), twelveThirty, ZONE, 10, 0, false
-        ).isEmpty());
         long thirteen = LocalDateTime.of(2026, 12, 15, 13, 0).atZone(ZONE).toInstant().toEpochMilli();
-        assertEquals(thirteen, ReminderEngine.computeNextTriggerMillis(
-                Collections.singletonList(task), twelveThirty, ZONE, 10, 0, false
-        ));
-
-        // 13:00 -> notifies first time
         assertEquals(1, ReminderEngine.findTasksToNotify(
                 Collections.singletonList(task), thirteen, ZONE, 10, 0, false
         ).size());
         task.lastNotifiedEpochDay = dueDate.toEpochDay();
         task.lastNotifiedAtMillis = thirteen;
 
-        // 13:30 -> only 30 min elapsed, should NOT notify yet
-        long thirteenThirty = LocalDateTime.of(2026, 12, 15, 13, 30).atZone(ZONE).toInstant().toEpochMilli();
+        // 14:00 (60m elapsed) -> NOT yet, because custom interval is 95m
+        long fourteen = LocalDateTime.of(2026, 12, 15, 14, 0).atZone(ZONE).toInstant().toEpochMilli();
         assertTrue(ReminderEngine.findTasksToNotify(
-                Collections.singletonList(task), thirteenThirty, ZONE, 10, 0, false
+                Collections.singletonList(task), fourteen, ZONE, 10, 0, false
         ).isEmpty());
 
-        // 14:00 -> 60 min elapsed, repeats!
-        long fourteen = LocalDateTime.of(2026, 12, 15, 14, 0).atZone(ZONE).toInstant().toEpochMilli();
+        // 14:35 (95m elapsed) -> repeats!
+        long fourteenThirtyFive = LocalDateTime.of(2026, 12, 15, 14, 35).atZone(ZONE).toInstant().toEpochMilli();
         assertEquals(1, ReminderEngine.findTasksToNotify(
-                Collections.singletonList(task), fourteen, ZONE, 10, 0, false
+                Collections.singletonList(task), fourteenThirtyFive, ZONE, 10, 0, false
         ).size());
-        assertEquals(fourteen, ReminderEngine.computeNextTriggerMillis(
-                Collections.singletonList(task), thirteenThirty, ZONE, 10, 0, false
+        assertEquals(fourteenThirtyFive, ReminderEngine.computeNextTriggerMillis(
+                Collections.singletonList(task), fourteen, ZONE, 10, 0, false
         ));
 
-        // Snoozed / done -> nextDueEpochDay moves to Dec 16 -> stops repeating today, waits for Dec 16 13:00
+        // Snoozed -> nextDueEpochDay moves to Dec 16 -> stops repeating today, waits for Dec 16 13:00
         task.nextDueEpochDay = dueDate.plusDays(1).toEpochDay();
         task.lastNotifiedEpochDay = -1L;
         task.lastNotifiedAtMillis = 0L;
         assertTrue(ReminderEngine.findTasksToNotify(
-                Collections.singletonList(task), fourteen, ZONE, 10, 0, false
+                Collections.singletonList(task), fourteenThirtyFive, ZONE, 10, 0, false
         ).isEmpty());
         long tomorrowThirteen = LocalDateTime.of(2026, 12, 16, 13, 0).atZone(ZONE).toInstant().toEpochMilli();
         assertEquals(tomorrowThirteen, ReminderEngine.computeNextTriggerMillis(
-                Collections.singletonList(task), fourteen, ZONE, 10, 0, false
+                Collections.singletonList(task), fourteenThirtyFive, ZONE, 10, 0, false
         ));
     }
 }

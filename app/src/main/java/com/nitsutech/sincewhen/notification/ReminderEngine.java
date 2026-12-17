@@ -21,8 +21,8 @@ public final class ReminderEngine {
             List<TaskEntity> tasks,
             long nowMillis,
             ZoneId zone,
-            int allDayHour,
-            int allDayMinute,
+            int defaultAllDayHour,
+            int defaultAllDayMinute,
             boolean dayBeforeEnabled
     ) {
         List<TaskEntity> result = new ArrayList<>();
@@ -39,7 +39,9 @@ public final class ReminderEngine {
                 continue;
             }
             if (task.isAllDay) {
-                long targetMillis = toMillis(todayDate, allDayHour, allDayMinute, zone);
+                int targetH = (task.reminderHour >= 0 && task.reminderHour <= 23) ? task.reminderHour : defaultAllDayHour;
+                int targetM = (task.reminderMinute >= 0 && task.reminderMinute <= 59) ? task.reminderMinute : defaultAllDayMinute;
+                long targetMillis = toMillis(todayDate, targetH, targetM, zone);
                 if (task.lastNotifiedEpochDay != today && nowMillis + EARLY_TOLERANCE_MILLIS >= targetMillis) {
                     result.add(task);
                 }
@@ -49,9 +51,10 @@ public final class ReminderEngine {
                     continue;
                 }
                 if (task.nextDueEpochDay <= today) {
-                    long repeatMillis = Math.max(15, task.repeatIntervalMinutes) * 60_000L;
+                    long repeatMillis = Math.max(1, task.repeatIntervalMinutes) * 60_000L;
+                    long tolerance = Math.min(EARLY_TOLERANCE_MILLIS, repeatMillis / 4L);
                     if (task.lastNotifiedEpochDay != today
-                            || (nowMillis + EARLY_TOLERANCE_MILLIS - task.lastNotifiedAtMillis) >= repeatMillis) {
+                            || (nowMillis + tolerance - task.lastNotifiedAtMillis) >= repeatMillis) {
                         result.add(task);
                     }
                 } else if (dayBeforeEnabled && task.nextDueEpochDay == today + 1) {
@@ -68,8 +71,8 @@ public final class ReminderEngine {
             List<TaskEntity> tasks,
             long nowMillis,
             ZoneId zone,
-            int allDayHour,
-            int allDayMinute,
+            int defaultAllDayHour,
+            int defaultAllDayMinute,
             boolean dayBeforeEnabled
     ) {
         if (tasks == null || tasks.isEmpty()) {
@@ -90,15 +93,17 @@ public final class ReminderEngine {
 
             long candidate;
             if (task.isAllDay) {
+                int targetH = (task.reminderHour >= 0 && task.reminderHour <= 23) ? task.reminderHour : defaultAllDayHour;
+                int targetM = (task.reminderMinute >= 0 && task.reminderMinute <= 59) ? task.reminderMinute : defaultAllDayMinute;
                 if (firstDay > today) {
-                    candidate = toMillis(LocalDate.ofEpochDay(firstDay), allDayHour, allDayMinute, zone);
+                    candidate = toMillis(LocalDate.ofEpochDay(firstDay), targetH, targetM, zone);
                 } else if (task.lastNotifiedEpochDay == today) {
-                    candidate = toMillis(todayDate.plusDays(1), allDayHour, allDayMinute, zone);
+                    candidate = toMillis(todayDate.plusDays(1), targetH, targetM, zone);
                 } else {
-                    long todayTarget = toMillis(todayDate, allDayHour, allDayMinute, zone);
+                    long todayTarget = toMillis(todayDate, targetH, targetM, zone);
                     candidate = (todayTarget > nowMillis)
                             ? todayTarget
-                            : toMillis(todayDate.plusDays(1), allDayHour, allDayMinute, zone);
+                            : toMillis(todayDate.plusDays(1), targetH, targetM, zone);
                 }
             } else {
                 if (firstDay > today) {
@@ -108,14 +113,13 @@ public final class ReminderEngine {
                     if (nowMillis < startToday) {
                         candidate = startToday;
                     } else if (task.nextDueEpochDay <= today) {
-                        long repeatMillis = Math.max(15, task.repeatIntervalMinutes) * 60_000L;
+                        long repeatMillis = Math.max(1, task.repeatIntervalMinutes) * 60_000L;
                         if (task.lastNotifiedEpochDay == today && task.lastNotifiedAtMillis > 0L) {
-                            candidate = Math.max(nowMillis + 60_000L, task.lastNotifiedAtMillis + repeatMillis);
+                            candidate = Math.max(nowMillis + 15_000L, task.lastNotifiedAtMillis + repeatMillis);
                         } else {
                             candidate = nowMillis + 5_000L;
                         }
                     } else {
-                        // Day-before already triggered or pending for tomorrow at its specific time
                         if (task.lastNotifiedEpochDay == today) {
                             candidate = toMillis(todayDate.plusDays(1), task.reminderHour, task.reminderMinute, zone);
                         } else {
